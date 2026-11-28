@@ -920,6 +920,16 @@ section {
     color: #0284C7;
 }
 
+.card-sky .mini-icon-lightstick {
+    background: linear-gradient(135deg, #E0F2FE 0%, #EDE9FE 100%);
+}
+
+.mini-icon-lightstick svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+}
+
 .card-violet .mini-icon {
     background: linear-gradient(135deg, #EDE9FE, #DDD6FE);
     color: #7C3AED;
@@ -4172,6 +4182,11 @@ button.song-pill.is-center.active {
         border-radius: 10px;
         font-size: 0.92rem;
         margin-bottom: 0.35rem;
+    }
+
+    .mini-icon-lightstick svg {
+        width: 21px;
+        height: 21px;
     }
 
     .mini-label {

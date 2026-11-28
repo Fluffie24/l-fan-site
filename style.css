@@ -2611,13 +2611,22 @@ footer::before {
     padding: 1.5rem 1.85rem;
     box-shadow: 0 14px 32px rgba(14, 116, 198, 0.08);
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
     gap: 1.75rem 2.25rem;
+    align-items: start;
+}
+
+.milestone-col {
+    min-inline-size: 0;
 }
 
 .milestone-col + .milestone-col {
-    padding-left: 2rem;
-    border-left: 1.5px solid #E2E8F0;
+    padding-inline-start: 2rem;
+    border-inline-start: 1.5px solid #E2E8F0;
+}
+
+.milestone-col-ge {
+    container: ge-history / inline-size;
 }
 
 .milestone-head {
@@ -2710,6 +2719,185 @@ footer::before {
 .milestone-desc strong {
     color: var(--ink);
     font-weight: 700;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+}
+
+.ge-history-list {
+    gap: 0.15rem;
+}
+
+.ge-history-list .ge-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 0.8rem;
+    padding: 0.58rem 0.7rem;
+    margin-inline: -0.7rem;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ge-history-list .ge-item:first-child {
+    padding-block-start: 0.45rem;
+}
+
+.ge-history-list .ge-item:not(:last-child):not(:has(+ .is-latest))::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.7rem;
+    inset-block-end: -0.1rem;
+    height: 1px;
+    background: #EBF3FA;
+    transition: opacity 0.2s ease;
+}
+
+.ge-history-list .ge-item:hover::after {
+    opacity: 0;
+}
+
+.ge-history-list .ge-item:hover {
+    background-color: rgba(224, 242, 254, 0.4);
+}
+
+.ge-history-list .ge-item.is-latest {
+    margin-block-start: 0.2rem;
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.5) 0%, rgba(224, 242, 254, 0.44) 100%);
+    border-color: rgba(245, 158, 11, 0.24);
+}
+
+.ge-history-list .ge-item.is-latest:hover {
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.68) 0%, rgba(224, 242, 254, 0.58) 100%);
+    border-color: rgba(245, 158, 11, 0.36);
+}
+
+.ge-rank-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.06rem;
+    min-inline-size: 0;
+}
+
+.ge-rank {
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.ge-tier {
+    color: var(--body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.ge-item.is-latest .ge-tier {
+    color: #92400E;
+    font-weight: 600;
+}
+
+.ge-vote-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.24rem;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.ge-votes {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.26rem;
+    line-height: 1.25;
+}
+
+.ge-vote-num {
+    font-family: 'Outfit', 'Prompt', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+}
+
+.ge-item.is-latest .ge-vote-num {
+    font-size: 1.06rem;
+    font-weight: 800;
+    color: var(--sky-deep);
+}
+
+.ge-vote-unit {
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.ge-item.is-latest .ge-vote-unit {
+    color: var(--body);
+}
+
+.ge-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24rem;
+    padding-block: 0.14rem;
+    padding-inline: 0.54rem;
+    border-radius: 999px;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #065F46;
+    font-family: 'Outfit', 'Prompt', sans-serif;
+    font-size: 0.73rem;
+    font-weight: 700;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+}
+
+.ge-delta.is-surge {
+    background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+    border-color: #6EE7B7;
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.12);
+}
+
+.ge-delta-icon {
+    display: block;
+    flex-shrink: 0;
+    color: #059669;
+}
+
+@container ge-history (max-width: 400px) {
+    .ge-history-list .ge-item {
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: start;
+        row-gap: 0.35rem;
+    }
+
+    .ge-history-list .ge-item .milestone-badge {
+        margin-block-start: 0.1rem;
+    }
+
+    .ge-vote-group {
+        grid-column: 2;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        text-align: start;
+        gap: 0.28rem 0.5rem;
+    }
 }
 
 .facts-block {
@@ -3753,6 +3941,18 @@ button.song-pill.is-center.active {
     .feeds-split > .surface-card {
         padding: 1.65rem 1.35rem;
     }
+
+    .milestones-strip {
+        grid-template-columns: 1fr;
+        gap: 1.35rem;
+    }
+
+    .milestone-col + .milestone-col {
+        padding-inline-start: 0;
+        padding-block-start: 1.35rem;
+        border-inline-start: none;
+        border-block-start: 1.5px solid #E2E8F0;
+    }
 }
 
 @media (max-width: 768px) {
@@ -4030,14 +4230,40 @@ button.song-pill.is-center.active {
     }
 
     .milestone-col + .milestone-col {
-        padding-left: 0;
-        padding-top: 1.1rem;
-        border-left: none;
-        border-top: 1.5px solid #E2E8F0;
+        padding-inline-start: 0;
+        padding-block-start: 1.1rem;
+        border-inline-start: none;
+        border-block-start: 1.5px solid #E2E8F0;
     }
 
     .milestone-list li {
         font-size: 0.84rem;
+    }
+
+    .ge-history-list .ge-item {
+        padding: 0.55rem 0.5rem;
+        margin-inline: -0.5rem;
+    }
+
+    .ge-rank {
+        font-size: 0.86rem;
+    }
+
+    .ge-tier {
+        font-size: 0.74rem;
+    }
+
+    .ge-vote-num {
+        font-size: 0.94rem;
+    }
+
+    .ge-item.is-latest .ge-vote-num {
+        font-size: 0.98rem;
+    }
+
+    .ge-delta {
+        font-size: 0.69rem;
+        padding: 0.12rem 0.46rem;
     }
 
     .quote-box {

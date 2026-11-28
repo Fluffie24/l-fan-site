@@ -317,6 +317,31 @@ function getClientIpHash(req) {
     return crypto.createHash('sha256').update(ip).digest('hex').slice(0, 16);
 }
 
+function isAllowedOrigin(req) {
+    const secFetchSite = String(req.headers?.['sec-fetch-site'] || '').toLowerCase();
+    if (secFetchSite === 'cross-site') return false;
+
+    const rawOrigin = req.headers?.origin;
+    if (!rawOrigin) return true;
+
+    try {
+        const parsed = new URL(rawOrigin);
+        const host = String(req.headers?.host || '').toLowerCase();
+        if (host && parsed.host.toLowerCase() === host) return true;
+        if (parsed.hostname === 'lsfansite.vercel.app') return true;
+        if (parsed.protocol === 'https:' && parsed.hostname.endsWith('.vercel.app')) return true;
+        if (
+            (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') &&
+            (parsed.protocol === 'http:' || parsed.protocol === 'https:')
+        ) {
+            return true;
+        }
+        return false;
+    } catch {
+        return false;
+    }
+}
+
 module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
 
@@ -358,6 +383,13 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+        if (!isAllowedOrigin(req)) {
+            return res.status(403).json({
+                errorCode: 'FORBIDDEN_ORIGIN',
+                error: 'Cross-site score submissions are not allowed.',
+            });
+        }
+
         let rawBody;
         try {
             rawBody = await readJsonBody(req);
@@ -400,10 +432,13 @@ module.exports = async function handler(req, res) {
         try {
             const ipHash = getClientIpHash(req);
             const rlKey = `${RL_PREFIX}${ipHash}`;
-            const [hitCount] = await redisPipeline(config, [
+            const [hitCount, rlTtl] = await redisPipeline(config, [
                 ['INCR', rlKey],
-                ['EXPIRE', rlKey, 60],
+                ['TTL', rlKey],
             ]);
+            if (hitCount === 1 || (typeof rlTtl === 'number' && rlTtl < 0)) {
+                await redisPipeline(config, [['EXPIRE', rlKey, 60]]).catch(() => {});
+            }
 
             if (typeof hitCount === 'number' && hitCount > RATE_LIMIT_PER_MIN) {
                 return res.status(429).json({
@@ -463,17 +498,28 @@ module.exports = async function handler(req, res) {
                     writeCommands.push(['HSET', META_KEY, stored.id, JSON.stringify(stored)]);
                 }
             } else {
-                const storedPlayer = {
-                    id: mergedEntry.id,
-                    name: mergedEntry.name,
-                    score: mergedEntry.score,
-                    maxCombo: mergedEntry.maxCombo,
-                    season: mergedEntry.season,
-                    chapter: mergedEntry.chapter,
-                    plays: mergedEntry.plays,
-                    createdAt: mergedEntry.createdAt,
-                    updatedAt: mergedEntry.updatedAt || mergedEntry.createdAt,
-                };
+                const [latestRaw] = await redisPipeline(config, [['HGET', META_KEY, playerId]]);
+                const latestMeta = parseEntryMeta(latestRaw);
+                const bestScore = Math.max(mergedEntry.score, latestMeta ? latestMeta.score : 0);
+                const totalPlays = Math.max(mergedEntry.plays, latestMeta ? latestMeta.plays + 1 : 1);
+                const storedPlayer = latestMeta && latestMeta.score > mergedEntry.score
+                    ? {
+                        ...latestMeta,
+                        name: validated.data.name,
+                        plays: totalPlays,
+                        updatedAt: nowIso,
+                    }
+                    : {
+                        id: mergedEntry.id,
+                        name: mergedEntry.name,
+                        score: bestScore,
+                        maxCombo: mergedEntry.maxCombo,
+                        season: mergedEntry.season,
+                        chapter: mergedEntry.chapter,
+                        plays: totalPlays,
+                        createdAt: mergedEntry.createdAt,
+                        updatedAt: mergedEntry.updatedAt || mergedEntry.createdAt,
+                    };
                 writeCommands.push(['ZADD', ZSET_KEY, storedPlayer.score, storedPlayer.id]);
                 writeCommands.push(['HSET', META_KEY, storedPlayer.id, JSON.stringify(storedPlayer)]);
             }

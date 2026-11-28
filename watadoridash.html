@@ -9,6 +9,7 @@
         content="เล่นมินิเกมพิกเซล Wataridori Dash บินฝ่าสายลมไปกับแอล L BNK48 และแมวดำคู่ใจ พร้อมตารางอันดับแฟนคลับแบบไม่ต้องล็อกอิน">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="theme-color" content="#0B142C">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
 
     <!-- Open Graph / Social Sharing -->
     <link rel="canonical" href="https://lsfansite.vercel.app/watadoridash">
@@ -18,8 +19,8 @@
     <meta property="og:title" content="Wataridori Dash · เกมบินฝ่าสายลม L BNK48">
     <meta property="og:description"
         content="บินฝ่าสายลมไปกับแอลและแมวดำคู่ใจ ในมินิเกม Wataridori Dash พร้อมตารางอันดับแฟนคลับ">
-    <meta property="og:image" content="https://lsfansite.vercel.app/assets/og.png">
-    <meta property="og:image:type" content="image/png">
+    <meta property="og:image" content="https://lsfansite.vercel.app/assets/og.jpg">
+    <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
@@ -28,7 +29,7 @@
     <meta name="twitter:title" content="Wataridori Dash · เกมบินฝ่าสายลม L BNK48">
     <meta name="twitter:description"
         content="บินฝ่าสายลมไปกับแอลและแมวดำคู่ใจ ในมินิเกม Wataridori Dash พร้อมตารางอันดับแฟนคลับ">
-    <meta name="twitter:image" content="https://lsfansite.vercel.app/assets/og.png">
+    <meta name="twitter:image" content="https://lsfansite.vercel.app/assets/og.jpg">
 
     <!-- Icons -->
     <link rel="icon" href="/favicon.ico?v=2" sizes="any">
@@ -38,6 +39,7 @@
     <link rel="icon" type="image/png" href="/assets/favicon-48.png?v=2" sizes="48x48">
     <link rel="icon" type="image/png" href="/assets/favicon-192.png?v=2" sizes="192x192">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
+    <link rel="manifest" href="/site.webmanifest">
 
     <!-- Fonts & Styles -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,7 +47,9 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Prompt:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="game.css">
 
@@ -57,6 +61,7 @@
 </head>
 
 <body class="game-body">
+    <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
 
     <nav class="scrolled" data-always-solid="true" aria-label="เมนูหลัก">
         <a href="/" class="logo">
@@ -73,7 +78,7 @@
             <li><a href="/#gallery">แกลเลอรี</a></li>
             <li><a href="/#fanbase">ด้อมแอล</a></li>
             <li class="nav-divider" aria-hidden="true"></li>
-            <li><a href="/watadoridash" class="nav-page-link active">มินิเกม</a></li>
+            <li><a href="/watadoridash" class="nav-page-link active" aria-current="page">มินิเกม</a></li>
         </ul>
 
         <button type="button" class="hamburger" id="hamburger" aria-label="เปิดเมนู" aria-expanded="false"
@@ -84,7 +89,7 @@
         </button>
     </nav>
 
-    <aside class="mobile-menu" id="mobile-menu" aria-label="เมนูมือถือ" aria-hidden="true">
+    <aside class="mobile-menu" id="mobile-menu" aria-label="เมนูมือถือ" aria-hidden="true" inert>
         <div class="mobile-menu-header">
             <span class="mobile-logo">L's Fan Site</span>
             <button type="button" class="close-menu" id="close-menu" aria-label="ปิดเมนู">&times;</button>
@@ -98,13 +103,13 @@
             <li><a href="/#gallery">แกลเลอรี</a></li>
             <li><a href="/#fanbase">ด้อมแอล</a></li>
             <li class="mobile-nav-sep" aria-hidden="true"></li>
-            <li><a href="/watadoridash" class="active"><i class="fas fa-dove ui-icon icon-sky" aria-hidden="true"></i>
+            <li><a href="/watadoridash" class="active" aria-current="page"><i class="fas fa-dove ui-icon icon-sky" aria-hidden="true"></i>
                     เกม Wataridori Dash</a></li>
         </ul>
     </aside>
     <div class="menu-overlay" id="menu-overlay"></div>
 
-    <main class="game-main">
+    <main id="main-content" class="game-main" tabindex="-1">
         <div class="arcade-shell">
 
             <!-- Slim Arcade Title Header -->
@@ -147,10 +152,8 @@
                                 <span class="hud-label">ดรีมฟีเวอร์</span>
                                 <span id="hud-fever-label" class="hud-fever-pct">0%</span>
                             </div>
-                            <div id="hud-fever-bar" class="fever-track" role="progressbar" aria-valuemin="0"
-                                aria-valuemax="100" aria-valuenow="0" aria-label="เกจดรีมฟีเวอร์">
-                                <div id="hud-fever-fill" class="fever-fill"></div>
-                            </div>
+                            <progress id="hud-fever-bar" class="fever-track" value="0" max="100"
+                                aria-label="เกจดรีมฟีเวอร์"></progress>
                         </div>
 
                         <div class="hud-cell hud-chapter-cell">
@@ -563,7 +566,7 @@
     <footer>
         <div class="footer-inner">
             <div class="footer-brand">L BNK48 Fan Website</div>
-            <div class="footer-nav" role="navigation" aria-label="เมนูล่าง">
+            <nav class="footer-nav" aria-label="เมนูล่าง">
                 <a href="/#hero">หน้าแรก</a>
                 <a href="/#bio">ประวัติ</a>
                 <a href="/#ge6">GE6</a>
@@ -572,7 +575,7 @@
                 <a href="/#gallery">แกลเลอรี</a>
                 <a href="/#fanbase">ด้อมแอล</a>
                 <a href="/watadoridash">มินิเกม</a>
-            </div>
+            </nav>
             <p class="footer-meta">
                 เว็บไซต์แฟนคลับของ สิริกร นิลกษาปน์ (L BNK48) · ไม่เกี่ยวข้องกับทางบริษัท iAM หรือ BNK48 อย่างเป็นทางการ
             </p>
@@ -585,11 +588,11 @@
         </div>
     </footer>
 
-    <audio id="game-bgm" loop preload="metadata">
+    <audio id="game-bgm" loop preload="none">
         <source src="assets/Wataridoritachi.mp3" type="audio/mpeg">
     </audio>
 
-    <script src="script.js"></script>
+    <script src="script.js" defer></script>
     <script src="game.js" defer></script>
 </body>
 

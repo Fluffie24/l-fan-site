@@ -1,5 +1,5 @@
 {
-  "dependencies": {
-    "@vercel/analytics": "^1.6.1"
-  }
+  "name": "l-bnk48-fansite",
+  "private": true,
+  "scripts": {}
 }

@@ -617,7 +617,6 @@
     const hudCombo = document.getElementById('hud-combo');
     const hudLevel = document.getElementById('hud-level');
     const hudFeverBar = document.getElementById('hud-fever-bar');
-    const hudFeverFill = document.getElementById('hud-fever-fill');
     const hudFeverLabel = document.getElementById('hud-fever-label');
     const hudChapter = document.getElementById('hud-chapter');
 
@@ -1383,9 +1382,8 @@
             ? Math.ceil((state.feverTimer / state.feverDurationCurrent) * 100)
             : Math.min(100, Math.floor(state.fever));
 
-        if (hudFeverFill) hudFeverFill.style.width = `${pct}%`;
+        if (hudFeverBar) hudFeverBar.value = pct;
         if (hudFeverLabel) hudFeverLabel.textContent = isFever ? `ฟีเวอร์ ${state.feverTimer.toFixed(1)} วิ` : `${pct}%`;
-        if (hudFeverBar) hudFeverBar.setAttribute('aria-valuenow', String(pct));
         if (hudBar) hudBar.classList.toggle('is-fever', isFever);
 
         if (hudChapter) {

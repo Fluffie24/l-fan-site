@@ -7,8 +7,6 @@
     <title>L BNK48 · Sirikorn Nilkasap</title>
     <meta name="description"
         content="เว็บไซต์แฟนคลับของ แอล - สิริกร นิลกษาปน์ (L BNK48) รุ่นที่ 4 ทีม NV · Center เพลง BORDERLESS และ Wataridoritachi ni Sora wa Mienai">
-    <meta name="keywords"
-        content="L BNK48, แอล BNK48, สิริกร นิลกษาปน์, Sirikorn Nilkasap, แอล บีเอ็นเค, แอล เบงเค, BNK48 รุ่น 4, Team NV, Sisasterteam, Wataridoritachi ni Sora wa Mienai, BORDERLESS">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="author" content="Fluff">
     <meta name="theme-color" content="#0EA5E9">
@@ -22,8 +20,8 @@
     <meta property="og:title" content="L BNK48 · Sirikorn Nilkasap">
     <meta property="og:description"
         content="รวมประวัติ ผลงาน Highlights และช่องทางติดตาม แอล - สิริกร นิลกษาปน์ (L BNK48)">
-    <meta property="og:image" content="https://lsfansite.vercel.app/assets/og.png">
-    <meta property="og:image:type" content="image/png">
+    <meta property="og:image" content="https://lsfansite.vercel.app/assets/og.jpg">
+    <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
@@ -32,7 +30,7 @@
     <meta name="twitter:title" content="L BNK48 · Sirikorn Nilkasap">
     <meta name="twitter:description"
         content="รวมประวัติ ผลงาน Highlights และช่องทางติดตาม แอล - สิริกร นิลกษาปน์ (L BNK48)">
-    <meta name="twitter:image" content="https://lsfansite.vercel.app/assets/og.png">
+    <meta name="twitter:image" content="https://lsfansite.vercel.app/assets/og.jpg">
 
     <!-- Icons & Preload -->
     <link rel="icon" href="/favicon.ico?v=2" sizes="any">
@@ -42,8 +40,9 @@
     <link rel="icon" type="image/png" href="/assets/favicon-48.png?v=2" sizes="48x48">
     <link rel="icon" type="image/png" href="/assets/favicon-192.png?v=2" sizes="192x192">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
-    <link rel="preload" as="image" href="assets/hero-ge6.jpg" media="(min-width: 769px)">
-    <link rel="preload" as="image" href="assets/hero-ge6-mobile.jpg" media="(max-width: 768px)">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="preload" as="image" href="assets/hero-ge6.jpg" media="(min-width: 769px)" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/hero-ge6-mobile.jpg" media="(max-width: 768px)" fetchpriority="high">
 
     <!-- Fonts & Styles -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,7 +50,9 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Outfit:wght@600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="style.css">
 
     <!-- Structured Data -->
@@ -72,7 +73,7 @@
       "@type": "Person",
       "name": "Sirikorn Nilkasap",
       "alternateName": ["L BNK48", "แอล BNK48", "สิริกร นิลกษาปน์"],
-      "image": "https://lsfansite.vercel.app/assets/og.png",
+      "image": "https://lsfansite.vercel.app/assets/og.jpg",
       "url": "https://lsfansite.vercel.app/",
       "birthDate": "2003-02-13",
       "memberOf": {
@@ -96,28 +97,29 @@
 </head>
 
 <body>
+    <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
 
     <div id="sky-sparkles" aria-hidden="true"></div>
 
-    <nav aria-label="Main navigation">
+    <nav aria-label="เมนูหลัก">
         <a href="#hero" class="logo">
             <span class="logo-dot" aria-hidden="true"></span>
             <span class="logo-main">L's Fan Site</span>
         </a>
 
         <ul class="nav-links">
-            <li><a href="#hero" class="active">Home</a></li>
-            <li><a href="#bio">Profile</a></li>
+            <li><a href="#hero" class="active" aria-current="true">หน้าแรก</a></li>
+            <li><a href="#bio">ประวัติ</a></li>
             <li><a href="#ge6">GE6</a></li>
-            <li><a href="#highlights">Highlights</a></li>
-            <li><a href="#l-channels">Socials</a></li>
-            <li><a href="#gallery">Gallery</a></li>
-            <li><a href="#fanbase">Sisasterteam</a></li>
+            <li><a href="#highlights">ผลงาน</a></li>
+            <li><a href="#l-channels">ช่องทางติดตาม</a></li>
+            <li><a href="#gallery">แกลเลอรี</a></li>
+            <li><a href="#fanbase">ด้อมแอล</a></li>
             <li class="nav-divider" aria-hidden="true"></li>
-            <li><a href="/watadoridash" class="nav-page-link">Game</a></li>
+            <li><a href="/watadoridash" class="nav-page-link">มินิเกม</a></li>
         </ul>
 
-        <button type="button" class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false"
+        <button type="button" class="hamburger" id="hamburger" aria-label="เปิดเมนู" aria-expanded="false"
             aria-controls="mobile-menu">
             <span></span>
             <span></span>
@@ -125,27 +127,28 @@
         </button>
     </nav>
 
-    <aside class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" aria-hidden="true">
+    <aside class="mobile-menu" id="mobile-menu" aria-label="เมนูมือถือ" aria-hidden="true" inert>
         <div class="mobile-menu-header">
             <span class="mobile-logo">L's Fan Site</span>
-            <button type="button" class="close-menu" id="close-menu" aria-label="Close menu">&times;</button>
+            <button type="button" class="close-menu" id="close-menu" aria-label="ปิดเมนู">&times;</button>
         </div>
         <ul class="mobile-nav-links">
-            <li><a href="#hero">Home</a></li>
-            <li><a href="#bio">Profile</a></li>
+            <li><a href="#hero">หน้าแรก</a></li>
+            <li><a href="#bio">ประวัติ</a></li>
             <li><a href="#ge6">GE6</a></li>
-            <li><a href="#highlights">Highlights</a></li>
-            <li><a href="#l-channels">Socials</a></li>
-            <li><a href="#gallery">Gallery</a></li>
-            <li><a href="#fanbase">Sisasterteam</a></li>
+            <li><a href="#highlights">ผลงาน</a></li>
+            <li><a href="#l-channels">ช่องทางติดตาม</a></li>
+            <li><a href="#gallery">แกลเลอรี</a></li>
+            <li><a href="#fanbase">ด้อมแอล</a></li>
             <li class="mobile-nav-sep" aria-hidden="true"></li>
-            <li><a href="/watadoridash"><i class="fas fa-dove ui-icon icon-sky" aria-hidden="true"></i> Wataridori Game</a>
+            <li><a href="/watadoridash"><i class="fas fa-dove ui-icon icon-sky" aria-hidden="true"></i> เกม Wataridori
+                    Dash</a>
             </li>
         </ul>
     </aside>
     <div class="menu-overlay" id="menu-overlay"></div>
 
-    <main>
+    <main id="main-content" tabindex="-1">
         <!-- ============ FULL-BLEED HERO ============ -->
         <header id="hero">
             <div class="hero-overlay" aria-hidden="true"></div>
@@ -204,7 +207,7 @@
                     <div class="bio-img reveal">
                         <div class="profile-frame">
                             <img src="assets/info.jpg" alt="แอล - สิริกร นิลกษาปน์ (L BNK48)" class="profile-photo"
-                                loading="lazy" decoding="async">
+                                width="1137" height="1137" loading="lazy" decoding="async">
                             <span class="photo-sticker sticker-top">
                                 Team NV</span>
                             <span class="photo-sticker sticker-bottom"><span class="cat-dot-badge" aria-hidden="true"><i
@@ -266,28 +269,36 @@
                             </div>
                             <div class="bio-mini-card card-sky">
                                 <span class="mini-icon mini-icon-lightstick" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg" focusable="false">
                                         <!-- Subtle glow rays: Sky Blue (left) & Purple (right) -->
                                         <g stroke-width="1.4" stroke-linecap="round">
-                                            <path d="M4.34 3.51L3.21 2.38M3.29 6.06H1.69" stroke="#0EA5E9"/>
-                                            <path d="M19.66 3.51L20.79 2.38M20.71 6.06H22.31" stroke="#9333EA"/>
+                                            <path d="M4.34 3.51L3.21 2.38M3.29 6.06H1.69" stroke="#0EA5E9" />
+                                            <path d="M19.66 3.51L20.79 2.38M20.71 6.06H22.31" stroke="#9333EA" />
                                         </g>
                                         <!-- Left-leaning Sky Blue lightstick (back) -->
                                         <g transform="rotate(-36 12 13.1)">
-                                            <path d="M9.7 4.4a2.3 2.3 0 0 1 4.6 0v10.6H9.7Z" fill="#0EA5E9"/>
-                                            <line x1="11.1" y1="4.6" x2="11.1" y2="13.2" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.05" stroke-linecap="round"/>
-                                            <path d="M10.2 16.2h3.6v4.8a1.5 1.5 0 0 1-1.5 1.5h-.6a1.5 1.5 0 0 1-1.5-1.5Z" fill="#475569"/>
-                                            <rect x="9.3" y="14.7" width="5.4" height="1.8" rx="0.8" fill="#1E293B"/>
-                                            <circle cx="12" cy="18.2" r="0.65" fill="#CBD5E1"/>
+                                            <path d="M9.7 4.4a2.3 2.3 0 0 1 4.6 0v10.6H9.7Z" fill="#0EA5E9" />
+                                            <line x1="11.1" y1="4.6" x2="11.1" y2="13.2" stroke="#FFFFFF"
+                                                stroke-opacity="0.55" stroke-width="1.05" stroke-linecap="round" />
+                                            <path
+                                                d="M10.2 16.2h3.6v4.8a1.5 1.5 0 0 1-1.5 1.5h-.6a1.5 1.5 0 0 1-1.5-1.5Z"
+                                                fill="#475569" />
+                                            <rect x="9.3" y="14.7" width="5.4" height="1.8" rx="0.8" fill="#1E293B" />
+                                            <circle cx="12" cy="18.2" r="0.65" fill="#CBD5E1" />
                                         </g>
                                         <!-- Right-leaning Purple lightstick (front) with crisp crossing separation -->
                                         <g transform="rotate(36 12 13.1)">
-                                            <path d="M9.7 4.4a2.3 2.3 0 0 1 4.6 0v10.6H9.7Z" stroke="#E9F2FE" stroke-width="1.5" stroke-linejoin="round"/>
-                                            <path d="M9.7 4.4a2.3 2.3 0 0 1 4.6 0v10.6H9.7Z" fill="#9333EA"/>
-                                            <line x1="11.1" y1="4.6" x2="11.1" y2="13.2" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.05" stroke-linecap="round"/>
-                                            <path d="M10.2 16.2h3.6v4.8a1.5 1.5 0 0 1-1.5 1.5h-.6a1.5 1.5 0 0 1-1.5-1.5Z" fill="#475569"/>
-                                            <rect x="9.3" y="14.7" width="5.4" height="1.8" rx="0.8" fill="#1E293B"/>
-                                            <circle cx="12" cy="18.2" r="0.65" fill="#CBD5E1"/>
+                                            <path d="M9.7 4.4a2.3 2.3 0 0 1 4.6 0v10.6H9.7Z" stroke="#E9F2FE"
+                                                stroke-width="1.5" stroke-linejoin="round" />
+                                            <path d="M9.7 4.4a2.3 2.3 0 0 1 4.6 0v10.6H9.7Z" fill="#9333EA" />
+                                            <line x1="11.1" y1="4.6" x2="11.1" y2="13.2" stroke="#FFFFFF"
+                                                stroke-opacity="0.5" stroke-width="1.05" stroke-linecap="round" />
+                                            <path
+                                                d="M10.2 16.2h3.6v4.8a1.5 1.5 0 0 1-1.5 1.5h-.6a1.5 1.5 0 0 1-1.5-1.5Z"
+                                                fill="#475569" />
+                                            <rect x="9.3" y="14.7" width="5.4" height="1.8" rx="0.8" fill="#1E293B" />
+                                            <circle cx="12" cy="18.2" r="0.65" fill="#CBD5E1" />
                                         </g>
                                     </svg>
                                 </span>
@@ -381,9 +392,8 @@
                                     <span class="ge-delta">
                                         <svg class="ge-delta-icon" width="11" height="11" viewBox="0 0 12 12"
                                             fill="none" aria-hidden="true">
-                                            <path d="M6 9.5V2.5M6 2.5L2.75 5.75M6 2.5L9.25 5.75"
-                                                stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
-                                                stroke-linejoin="round" />
+                                            <path d="M6 9.5V2.5M6 2.5L2.75 5.75M6 2.5L9.25 5.75" stroke="currentColor"
+                                                stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
                                         </svg>
                                         <span class="visually-hidden">เพิ่มขึ้น </span>+3,176.68 คะแนน
                                     </span>
@@ -401,9 +411,8 @@
                                     <span class="ge-delta is-surge">
                                         <svg class="ge-delta-icon" width="11" height="11" viewBox="0 0 12 12"
                                             fill="none" aria-hidden="true">
-                                            <path d="M6 9.5V2.5M6 2.5L2.75 5.75M6 2.5L9.25 5.75"
-                                                stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
-                                                stroke-linejoin="round" />
+                                            <path d="M6 9.5V2.5M6 2.5L2.75 5.75M6 2.5L9.25 5.75" stroke="currentColor"
+                                                stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
                                         </svg>
                                         <span class="visually-hidden">เพิ่มขึ้น </span>+18,840.15 คะแนน
                                     </span>
@@ -586,21 +595,21 @@
                     </div>
 
                     <div class="scroller-wrapper">
-                        <button type="button" id="scroll-left" class="nav-arrow left" aria-label="Previous highlight">
-                            <i class="fas fa-chevron-left"></i>
+                        <button type="button" id="scroll-left" class="nav-arrow left" aria-label="ไฮไลต์ก่อนหน้า">
+                            <i class="fas fa-chevron-left" aria-hidden="true"></i>
                         </button>
 
-                        <div class="video-scroller" id="video-scroller" role="listbox" aria-label="Highlight videos">
-                            <button type="button" class="video-thumb active" data-id="VJiLD4D8f7U"
+                        <div class="video-scroller" id="video-scroller" role="listbox" aria-label="วิดีโอไฮไลต์">
+                            <button type="button" class="video-thumb active" role="option" data-id="VJiLD4D8f7U"
                                 data-tag="First Time Center" data-title="BNK48 17th Single &quot;BORDERLESS&quot;"
                                 aria-selected="true">
                                 <img src="https://img.youtube.com/vi/VJiLD4D8f7U/mqdefault.jpg" alt="BORDERLESS"
-                                    loading="lazy" decoding="async">
+                                    width="320" height="180" loading="lazy" decoding="async">
                                 <span class="thumb-caption">BORDERLESS</span>
                             </button>
 
-                            <button type="button" class="video-thumb video-thumb-soon" data-coming-soon="true"
-                                data-tag="Undergirls Center (GE6 #13) · Coming Soon"
+                            <button type="button" class="video-thumb video-thumb-soon" role="option"
+                                data-coming-soon="true" data-tag="Undergirls Center (GE6 #13) · Coming Soon"
                                 data-title="Wataridoritachi ni Sora wa Mienai" aria-selected="false">
                                 <span class="thumb-soon-box">
                                     <span class="thumb-soon-pill"><i class="fas fa-dove ui-icon icon-amber-dark"
@@ -609,7 +618,7 @@
                                 <span class="thumb-caption">Wataridoritachi...</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="qGfB0t3yxbk"
+                            <button type="button" class="video-thumb" role="option" data-id="qGfB0t3yxbk"
                                 data-tag="BNK48 4th Generation Debut" data-title="Shoujotachi yo – วันใหม่"
                                 aria-selected="false">
                                 <img src="https://img.youtube.com/vi/qGfB0t3yxbk/mqdefault.jpg" alt="Shoujotachi yo"
@@ -617,7 +626,7 @@
                                 <span class="thumb-caption">Shoujotachi yo</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="PHTJsOSx-6I"
+                            <button type="button" class="video-thumb" role="option" data-id="PHTJsOSx-6I"
                                 data-tag="First Time Senbatsu" data-title="BNK48 13th Single &quot;Iiwake Maybe&quot;"
                                 aria-selected="false">
                                 <img src="https://img.youtube.com/vi/PHTJsOSx-6I/mqdefault.jpg" alt="Iiwake Maybe"
@@ -625,7 +634,7 @@
                                 <span class="thumb-caption">Iiwake Maybe</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="5LP_6i0yaLg"
+                            <button type="button" class="video-thumb" role="option" data-id="5LP_6i0yaLg"
                                 data-tag="First General Election Single (GE4 #19)"
                                 data-title="Dare No Koto Wo Ichiban Aishiteru?" aria-selected="false">
                                 <img src="https://img.youtube.com/vi/5LP_6i0yaLg/mqdefault.jpg"
@@ -633,7 +642,7 @@
                                 <span class="thumb-caption">Dare No Koto Wo...</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="ZjnDycaWuhg"
+                            <button type="button" class="video-thumb" role="option" data-id="ZjnDycaWuhg"
                                 data-tag="General Election Senbatsu (GE5 #9)"
                                 data-title="BNK48 19th Single &quot;Colorcon Wink&quot;" aria-selected="false">
                                 <img src="https://img.youtube.com/vi/ZjnDycaWuhg/mqdefault.jpg" alt="Colorcon Wink"
@@ -641,14 +650,15 @@
                                 <span class="thumb-caption">Colorcon Wink</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="SmWZzbAGUvI" data-tag="BNK48 14th Single"
-                                data-title="BNK48 14th Single &quot;สัญญานะ&quot;" aria-selected="false">
+                            <button type="button" class="video-thumb" role="option" data-id="SmWZzbAGUvI"
+                                data-tag="BNK48 14th Single" data-title="BNK48 14th Single &quot;สัญญานะ&quot;"
+                                aria-selected="false">
                                 <img src="https://img.youtube.com/vi/SmWZzbAGUvI/mqdefault.jpg" alt="สัญญานะ"
                                     loading="lazy" decoding="async">
                                 <span class="thumb-caption">สัญญานะ</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="O7-9qzC0c8E"
+                            <button type="button" class="video-thumb" role="option" data-id="O7-9qzC0c8E"
                                 data-tag="BNK48 14th Single Coupling · All Members"
                                 data-title="Tsuyosa to Yowasa no Aida de – สุดท้ายที่อยากบอก" aria-selected="false">
                                 <img src="https://img.youtube.com/vi/O7-9qzC0c8E/mqdefault.jpg"
@@ -656,42 +666,45 @@
                                 <span class="thumb-caption">Tsuyosa to Yowasa...</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="bOzPmWowmrI" data-tag="BNK48 15th Single"
-                                data-title="Kibouteki Refrain – แค่นี้ก็พอใจแล้ว" aria-selected="false">
+                            <button type="button" class="video-thumb" role="option" data-id="bOzPmWowmrI"
+                                data-tag="BNK48 15th Single" data-title="Kibouteki Refrain – แค่นี้ก็พอใจแล้ว"
+                                aria-selected="false">
                                 <img src="https://img.youtube.com/vi/bOzPmWowmrI/mqdefault.jpg" alt="Kibouteki Refrain"
                                     loading="lazy" decoding="async">
                                 <span class="thumb-caption">Kibouteki Refrain</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="9un_6MisnjQ" data-tag="BNK48 5th Album"
-                                data-title="BNK48 5th Album &quot;#Sukinanda&quot;" aria-selected="false">
+                            <button type="button" class="video-thumb" role="option" data-id="9un_6MisnjQ"
+                                data-tag="BNK48 5th Album" data-title="BNK48 5th Album &quot;#Sukinanda&quot;"
+                                aria-selected="false">
                                 <img src="https://img.youtube.com/vi/9un_6MisnjQ/mqdefault.jpg" alt="#Sukinanda"
                                     loading="lazy" decoding="async">
                                 <span class="thumb-caption">#Sukinanda</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="k9DDnihEZHY"
+                            <button type="button" class="video-thumb" role="option" data-id="k9DDnihEZHY"
                                 data-tag="BNK48 18th Single Coupling" data-title="GAGAGA" aria-selected="false">
                                 <img src="https://img.youtube.com/vi/k9DDnihEZHY/mqdefault.jpg" alt="GAGAGA"
                                     loading="lazy" decoding="async">
                                 <span class="thumb-caption">GAGAGA</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="3P_EBAcNvO4"
+                            <button type="button" class="video-thumb" role="option" data-id="3P_EBAcNvO4"
                                 data-tag="BNK48 Digital Single" data-title="Oh my pumpkin!" aria-selected="false">
                                 <img src="https://img.youtube.com/vi/3P_EBAcNvO4/mqdefault.jpg" alt="Oh my pumpkin!"
                                     loading="lazy" decoding="async">
                                 <span class="thumb-caption">Oh my pumpkin!</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="m7OPbYYU-wI" data-tag="BNK48 20th Single"
+                            <button type="button" class="video-thumb" role="option" data-id="m7OPbYYU-wI"
+                                data-tag="BNK48 20th Single"
                                 data-title="BNK48 20th Single &quot;Masaka no Confession&quot;" aria-selected="false">
                                 <img src="https://img.youtube.com/vi/m7OPbYYU-wI/mqdefault.jpg"
                                     alt="Masaka no Confession" loading="lazy" decoding="async">
                                 <span class="thumb-caption">Masaka no Confession</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="hRKIxcSHex8"
+                            <button type="button" class="video-thumb" role="option" data-id="hRKIxcSHex8"
                                 data-tag="BNK48 20th Single Coupling" data-title="Saikou ka yo – สุดยอดไปเลย"
                                 aria-selected="false">
                                 <img src="https://img.youtube.com/vi/hRKIxcSHex8/mqdefault.jpg" alt="Saikou ka yo"
@@ -699,7 +712,7 @@
                                 <span class="thumb-caption">Saikou ka yo</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="FmsjksPiYSA"
+                            <button type="button" class="video-thumb" role="option" data-id="FmsjksPiYSA"
                                 data-tag="Chapter Next Single"
                                 data-title="12-Gatsu no Kangaroo – จิงโจ้น้อยเดือนธันวาคม" aria-selected="false">
                                 <img src="https://img.youtube.com/vi/FmsjksPiYSA/mqdefault.jpg"
@@ -707,14 +720,15 @@
                                 <span class="thumb-caption">12-Gatsu no Kangaroo</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="XdgepyaRVKs" data-tag="BNK48 6th Album"
-                                data-title="BNK48 6th Album &quot;Ponytail to Shushu&quot;" aria-selected="false">
+                            <button type="button" class="video-thumb" role="option" data-id="XdgepyaRVKs"
+                                data-tag="BNK48 6th Album" data-title="BNK48 6th Album &quot;Ponytail to Shushu&quot;"
+                                aria-selected="false">
                                 <img src="https://img.youtube.com/vi/XdgepyaRVKs/mqdefault.jpg" alt="Ponytail to Shushu"
                                     loading="lazy" decoding="async">
                                 <span class="thumb-caption">Ponytail to Shushu</span>
                             </button>
 
-                            <button type="button" class="video-thumb" data-id="Jga6XhbA6ks"
+                            <button type="button" class="video-thumb" role="option" data-id="Jga6XhbA6ks"
                                 data-tag="BNK48 &amp; CGM48 Special Single"
                                 data-title="Kimi to Doko ka e Ikitai – อยากจะไปกับเธอ" aria-selected="false">
                                 <img src="https://img.youtube.com/vi/Jga6XhbA6ks/mqdefault.jpg"
@@ -723,8 +737,8 @@
                             </button>
                         </div>
 
-                        <button type="button" id="scroll-right" class="nav-arrow right" aria-label="Next highlight">
-                            <i class="fas fa-chevron-right"></i>
+                        <button type="button" id="scroll-right" class="nav-arrow right" aria-label="ไฮไลต์ถัดไป">
+                            <i class="fas fa-chevron-right" aria-hidden="true"></i>
                         </button>
                     </div>
 
@@ -733,11 +747,12 @@
                         <div class="discography-head">
                             <h3><i class="fas fa-music ui-icon icon-pink-soft" aria-hidden="true"></i>
                                 เพลงที่ติดเซ็มบัตสึ <span>(17 เพลง · 2× Center)</span></h3>
-                            <div class="discography-tabs" role="tablist" aria-label="Filter songs">
-                                <button type="button" class="disc-tab active" data-filter="all"
+                            <div class="discography-tabs" role="tablist" aria-label="กรองเพลง">
+                                <button type="button" class="disc-tab active" role="tab" data-filter="all"
                                     aria-selected="true">ทั้งหมด (17)</button>
-                                <button type="button" class="disc-tab" data-filter="center" aria-selected="false"><i
-                                        class="fas fa-star ui-icon icon-sun-bright" aria-hidden="true"></i>
+                                <button type="button" class="disc-tab" role="tab" data-filter="center"
+                                    aria-selected="false"><i class="fas fa-star ui-icon icon-sun-bright"
+                                        aria-hidden="true"></i>
                                     Center (2)</button>
                             </div>
                         </div>
@@ -787,24 +802,24 @@
                         <div class="connect-main">
                             <div class="group-header">
                                 <div class="avatar-ring">
-                                    <img src="assets/profile.jpg" alt="L BNK48" class="group-avatar" loading="lazy"
-                                        decoding="async">
+                                    <img src="assets/profile.jpg" alt="L BNK48" class="group-avatar" width="1080"
+                                        height="1080" loading="lazy" decoding="async">
                                 </div>
                                 <div class="group-title-area">
                                     <h3>L's Socials</h3>
-                                    <p class="work-label">Contact for work (iAM Official)</p>
+                                    <p class="work-label">ติดต่องาน (iAM Official)</p>
                                     <div class="copy-chips">
                                         <button type="button" class="copy-chip" data-copy="06-5979-4806"
-                                            title="Copy phone number">
-                                            <i class="fas fa-phone"></i>
+                                            title="คัดลอกเบอร์โทรศัพท์">
+                                            <i class="fas fa-phone" aria-hidden="true"></i>
                                             <span>06-5979-4806</span>
-                                            <i class="far fa-copy copy-icon"></i>
+                                            <i class="far fa-copy copy-icon" aria-hidden="true"></i>
                                         </button>
                                         <button type="button" class="copy-chip" data-copy="@iamofficialartist"
-                                            title="Copy Line ID">
-                                            <i class="fab fa-line"></i>
+                                            title="คัดลอก Line ID">
+                                            <i class="fab fa-line" aria-hidden="true"></i>
                                             <span>@iamofficialartist</span>
-                                            <i class="far fa-copy copy-icon"></i>
+                                            <i class="far fa-copy copy-icon" aria-hidden="true"></i>
                                         </button>
                                     </div>
                                 </div>
@@ -937,7 +952,7 @@
                 </div>
 
                 <!-- L's Instagram & TikTok Feeds (50/50 on desktop) -->
-                <div class="feeds-split">
+                <div class="feeds-split" id="feeds-split">
                     <div class="surface-card surface-card-feed">
                         <div class="feed-header">
                             <div class="feed-title">
@@ -949,11 +964,10 @@
                             </div>
                             <a href="https://www.instagram.com/l.bnk48official/" target="_blank"
                                 rel="noopener noreferrer" class="btn btn-follow-feed">
-                                Follow <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                ติดตาม <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
                             </a>
                         </div>
                         <div class="feed-embed-wrap">
-                            <script src="https://elfsightcdn.com/platform.js" async></script>
                             <div class="elfsight-app-a7151689-ef2d-47f2-a7c4-7df720a55f55" data-elfsight-app-lazy></div>
                         </div>
                     </div>
@@ -970,7 +984,7 @@
                             </div>
                             <a href="https://www.tiktok.com/@l.bnk48official" target="_blank" rel="noopener noreferrer"
                                 class="btn btn-follow-tiktok">
-                                Follow <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                ติดตาม <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
                             </a>
                         </div>
                         <div class="feed-embed-wrap tiktok-embed-wrap">
@@ -982,7 +996,6 @@
                                         href="https://www.tiktok.com/@l.bnk48official?refer=creator_embed">@l.bnk48official</a>
                                 </section>
                             </blockquote>
-                            <script async src="https://www.tiktok.com/embed.js"></script>
                         </div>
                     </div>
                 </div>
@@ -998,7 +1011,7 @@
                             <h2>Gallery</h2>
                             <span class="gallery-count" id="gallery-count">20 รูป</span>
                         </div>
-                        <div class="gallery-tabs" role="tablist" aria-label="Filter gallery photos">
+                        <div class="gallery-tabs" role="tablist" aria-label="กรองรูปภาพในแกลเลอรี">
                             <button type="button" class="gallery-tab active" data-gallery-filter="all" role="tab"
                                 aria-selected="true">ทั้งหมด (20)</button>
                             <button type="button" class="gallery-tab" data-gallery-filter="profile" role="tab"
@@ -1012,11 +1025,11 @@
 
                     <div class="gallery-strip-wrap">
                         <button type="button" class="gallery-nav-btn left" id="gallery-prev"
-                            aria-label="Scroll gallery left">
+                            aria-label="เลื่อนแกลเลอรีไปทางซ้าย">
                             <i class="fas fa-chevron-left" aria-hidden="true"></i>
                         </button>
 
-                        <div class="gallery-strip" id="gallery-strip" aria-label="L BNK48 photo gallery">
+                        <div class="gallery-strip" id="gallery-strip" aria-label="แกลเลอรีรูปภาพ L BNK48">
                             <button type="button" class="gallery-tile" data-category="profile" data-label="Debut"
                                 data-cat-label="Profile" data-full="assets/photos/full/debut.jpg">
                                 <img src="assets/photos/thumb/debut.jpg" alt="L BNK48 4th Generation Debut Profile"
@@ -1155,7 +1168,7 @@
                         </div>
 
                         <button type="button" class="gallery-nav-btn right" id="gallery-next"
-                            aria-label="Scroll gallery right">
+                            aria-label="เลื่อนแกลเลอรีไปทางขวา">
                             <i class="fas fa-chevron-right" aria-hidden="true"></i>
                         </button>
                     </div>
@@ -1229,17 +1242,17 @@
                 </div>
                 <div class="lightbox-actions">
                     <span class="lightbox-counter" id="lightbox-counter">01 / 20</span>
-                    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close photo">
+                    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="ปิดรูปภาพ">
                         <i class="fas fa-xmark" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
             <div class="lightbox-stage">
-                <button type="button" class="lightbox-arrow prev" id="lightbox-prev" aria-label="Previous photo">
+                <button type="button" class="lightbox-arrow prev" id="lightbox-prev" aria-label="รูปภาพก่อนหน้า">
                     <i class="fas fa-chevron-left" aria-hidden="true"></i>
                 </button>
-                <img id="lightbox-img" src="" alt="">
-                <button type="button" class="lightbox-arrow next" id="lightbox-next" aria-label="Next photo">
+                <img id="lightbox-img" alt="">
+                <button type="button" class="lightbox-arrow next" id="lightbox-next" aria-label="รูปภาพถัดไป">
                     <i class="fas fa-chevron-right" aria-hidden="true"></i>
                 </button>
             </div>
@@ -1249,20 +1262,21 @@
     <footer>
         <div class="footer-inner">
             <div class="footer-brand">L BNK48 Fan Website</div>
-            <div class="footer-nav" role="navigation" aria-label="Footer navigation">
-                <a href="#hero">Home</a>
-                <a href="#bio">Profile</a>
+            <nav class="footer-nav" aria-label="เมนูล่าง">
+                <a href="#hero">หน้าแรก</a>
+                <a href="#bio">ประวัติ</a>
                 <a href="#ge6">GE6</a>
-                <a href="#highlights">Highlights</a>
-                <a href="#l-channels">Socials</a>
-                <a href="#gallery">Gallery</a>
-                <a href="#fanbase">Sisasterteam</a>
-            </div>
+                <a href="#highlights">ผลงาน</a>
+                <a href="#l-channels">ช่องทางติดตาม</a>
+                <a href="#gallery">แกลเลอรี</a>
+                <a href="#fanbase">ด้อมแอล</a>
+                <a href="/watadoridash">มินิเกม</a>
+            </nav>
             <p class="footer-meta">
-                Fan-made website for Sirikorn Nilkasap (L BNK48) · Not affiliated with BNK48 or iAM
+                เว็บไซต์แฟนคลับของ สิริกร นิลกษาปน์ (L BNK48) · ไม่เกี่ยวข้องกับทางบริษัท iAM หรือ BNK48 อย่างเป็นทางการ
             </p>
             <p class="footer-credit">
-                Created by
+                จัดทำโดย
                 <a href="https://x.com/Fluffff24" target="_blank" rel="noopener noreferrer" class="creator-link">
                     <i class="fa-brands fa-x-twitter" aria-hidden="true"></i> Fluff
                 </a>
@@ -1272,13 +1286,13 @@
 
     <!-- Floating BGM & Back-to-Top -->
     <div class="bgm-dock" id="bgm-dock">
-        <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top" title="Back to top">
-            <i class="fas fa-arrow-up"></i>
+        <button type="button" class="back-to-top" id="back-to-top" aria-label="กลับขึ้นด้านบน" title="กลับขึ้นด้านบน">
+            <i class="fas fa-arrow-up" aria-hidden="true"></i>
         </button>
 
         <div class="vinyl-widget" id="vinyl-widget">
-            <button type="button" class="vinyl" id="vinyl-record" aria-pressed="false"
-                aria-label="Play background music" title="Toggle background music">
+            <button type="button" class="vinyl" id="vinyl-record" aria-pressed="false" aria-label="เล่นเพลงประกอบ"
+                title="เปิด/ปิดเพลงประกอบ">
                 <span class="vinyl-disc" id="vinyl-disc"></span>
                 <span id="play-btn" class="play-icon" aria-hidden="true"><i class="fas fa-play"></i></span>
             </button>
@@ -1287,10 +1301,10 @@
 
     <audio id="bg-music" loop preload="none">
         <source src="assets/music.mp3" type="audio/mpeg">
-        Your browser does not support the audio element.
+        เบราว์เซอร์ของคุณไม่รองรับการเล่นเสียง
     </audio>
 
-    <script src="script.js"></script>
+    <script src="script.js" defer></script>
 </body>
 
 </html>

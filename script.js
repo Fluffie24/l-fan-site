@@ -34,16 +34,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setMenuOpen(isOpen) {
         if (!mobileMenu || !menuOverlay) return;
+        const wasOpen = mobileMenu.classList.contains('active');
         mobileMenu.classList.toggle('active', isOpen);
         menuOverlay.classList.toggle('active', isOpen);
         mobileMenu.setAttribute('aria-hidden', String(!isOpen));
+        mobileMenu.inert = !isOpen;
         document.body.classList.toggle('no-scroll', isOpen);
         if (hamburger) {
             hamburger.setAttribute('aria-expanded', String(isOpen));
         }
+        if (isOpen && !wasOpen) {
+            const focusTarget = closeMenuBtn || mobileMenu.querySelector('a, button');
+            if (focusTarget) focusTarget.focus();
+        } else if (!isOpen && wasOpen && hamburger && mobileMenu.contains(document.activeElement)) {
+            hamburger.focus();
+        }
     }
 
     if (hamburger && mobileMenu && menuOverlay) {
+        mobileMenu.inert = !mobileMenu.classList.contains('active');
         hamburger.addEventListener('click', () => {
             setMenuOpen(!mobileMenu.classList.contains('active'));
         });
@@ -82,6 +91,11 @@ document.addEventListener('DOMContentLoaded', () => {
             spyNavLinks.forEach((link) => {
                 const isMatch = link.getAttribute('href') === `#${currentId}`;
                 link.classList.toggle('active', isMatch);
+                if (isMatch) {
+                    link.setAttribute('aria-current', 'true');
+                } else {
+                    link.removeAttribute('aria-current');
+                }
             });
         }
     }
@@ -146,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
             vinylBtn.setAttribute('aria-pressed', String(playing));
             vinylBtn.setAttribute(
                 'aria-label',
-                playing ? 'Pause background music' : 'Play background music'
+                playing ? 'หยุดเพลงประกอบ' : 'เล่นเพลงประกอบ'
             );
             if (playIcon) {
                 playIcon.innerHTML = playing
@@ -190,36 +204,44 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const tenureEl = document.getElementById('l-tenure');
     if (tenureEl) {
-        const renderTenure = () => {
-            if (typeof globalThis.Temporal === 'undefined') return;
-            const tz = 'Asia/Bangkok';
-            const now = globalThis.Temporal.Now.zonedDateTimeISO(tz);
-            const joined = globalThis.Temporal.PlainDate.from('2022-10-30').toZonedDateTime({
-                timeZone: tz,
-                plainTime: '00:00:00',
-            });
-            const duration = now.since(joined, { largestUnit: 'year', smallestUnit: 'day' });
-            if (duration.sign < 0) return;
-            if (typeof Intl !== 'undefined' && typeof Intl.DurationFormat === 'function') {
-                tenureEl.textContent = new Intl.DurationFormat('th', { style: 'long' }).format(duration);
-            } else {
-                tenureEl.textContent = duration.toLocaleString('th', { style: 'long' });
-            }
-        };
+        const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Bangkok',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+        })
+            .format(new Date())
+            .split('-')
+            .map(Number);
 
-        if (typeof globalThis.Temporal !== 'undefined') {
-            renderTenure();
-        } else {
-            import('https://esm.sh/temporal-polyfill')
-                .then((mod) => {
-                    if (mod && mod.Temporal) {
-                        globalThis.Temporal = mod.Temporal;
-                        renderTenure();
-                    }
-                })
-                .catch(() => {
-                    // Keep static fallback text if offline or polyfill cannot load
+        let years = parts[0] - 2022;
+        let months = parts[1] - 10;
+        let days = parts[2] - 30;
+
+        if (days < 0) {
+            const prevMonthDays = new Date(Date.UTC(parts[0], parts[1] - 1, 0)).getUTCDate();
+            days += prevMonthDays;
+            months -= 1;
+        }
+        if (months < 0) {
+            months += 12;
+            years -= 1;
+        }
+
+        if (years >= 0) {
+            if (typeof Intl !== 'undefined' && typeof Intl.DurationFormat === 'function') {
+                tenureEl.textContent = new Intl.DurationFormat('th', { style: 'long' }).format({
+                    years,
+                    months,
+                    days,
                 });
+            } else {
+                const segs = [];
+                if (years > 0) segs.push(`${years} ปี`);
+                if (months > 0) segs.push(`${months} เดือน`);
+                if (days > 0 || segs.length === 0) segs.push(`${days} วัน`);
+                tenureEl.textContent = segs.join(' ');
+            }
         }
     }
 
@@ -374,6 +396,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         videoThumbs.forEach((thumb, idx) => {
             thumb.addEventListener('click', () => selectVideo(idx, true));
+            thumb.addEventListener('keydown', (event) => {
+                let targetIdx = null;
+                if (event.key === 'ArrowRight') targetIdx = (idx + 1) % videoThumbs.length;
+                else if (event.key === 'ArrowLeft') targetIdx = (idx - 1 + videoThumbs.length) % videoThumbs.length;
+                else if (event.key === 'Home') targetIdx = 0;
+                else if (event.key === 'End') targetIdx = videoThumbs.length - 1;
+                if (targetIdx !== null) {
+                    event.preventDefault();
+                    selectVideo(targetIdx, true);
+                    videoThumbs[targetIdx].focus();
+                }
+            });
         });
 
         const scrollLeftBtn = document.getElementById('scroll-left');
@@ -442,7 +476,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             btn.classList.add('copied');
-            if (labelSpan) labelSpan.textContent = 'Copied!';
+            if (labelSpan) labelSpan.textContent = 'คัดลอกแล้ว!';
             if (copyIcon) copyIcon.className = 'fas fa-check copy-icon';
 
             clearTimeout(btn._copyTimer);
@@ -747,6 +781,38 @@ document.addEventListener('DOMContentLoaded', () => {
             widgetObserver.observe(iam48Widget);
         } else {
             startLoad();
+        }
+    }
+
+    /* ============ LAZY-LOAD INSTAGRAM & TIKTOK EMBED SCRIPTS ============ */
+    const feedsSplit = document.getElementById('feeds-split');
+    if (feedsSplit) {
+        let embedsInjected = false;
+        const injectFeedScripts = () => {
+            if (embedsInjected) return;
+            embedsInjected = true;
+            ['https://elfsightcdn.com/platform.js', 'https://www.tiktok.com/embed.js'].forEach((src) => {
+                if (document.querySelector(`script[src="${src}"]`)) return;
+                const s = document.createElement('script');
+                s.src = src;
+                s.async = true;
+                document.body.appendChild(s);
+            });
+        };
+
+        if ('IntersectionObserver' in window) {
+            const feedObserver = new IntersectionObserver(
+                (entries, obs) => {
+                    if (entries.some((entry) => entry.isIntersecting)) {
+                        obs.disconnect();
+                        injectFeedScripts();
+                    }
+                },
+                { rootMargin: '400px 0px' }
+            );
+            feedObserver.observe(feedsSplit);
+        } else {
+            injectFeedScripts();
         }
     }
 

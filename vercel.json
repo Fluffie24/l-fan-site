@@ -7,8 +7,13 @@
       "permanent": true
     },
     {
+      "source": "/events",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/events.html",
-      "destination": "/events",
+      "destination": "/",
       "permanent": true
     },
     {
@@ -34,12 +39,40 @@
   ],
   "rewrites": [
     {
-      "source": "/events",
-      "destination": "/events.html"
-    },
-    {
       "source": "/watadoridash",
       "destination": "/watadoridash.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=2592000"
+        }
+      ]
     }
   ]
 }

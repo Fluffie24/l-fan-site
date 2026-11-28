@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1200, initial-scale=1.0">
+  <title>OG Main · L BNK48</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Outfit:wght@600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background: #F9F4F0;
+      font-family: 'Prompt', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background:
+        radial-gradient(500px 360px at 14% 90%, rgba(236, 72, 153, 0.09) 0%, rgba(236, 72, 153, 0) 70%),
+        linear-gradient(96deg, #E5F3FD 0%, #F1F8FE 32%, #FAF5F2 50%, #F9F4F0 60%, #F9F4F0 100%);
+    }
+
+    /* Subtle bird flock from index.html */
+    .hero-birds {
+      position: absolute;
+      top: 40px;
+      left: 445px;
+      width: 240px;
+      height: auto;
+      color: rgba(3, 105, 161, 0.14);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Full-bleed studio portrait on right, seamlessly feathered into ivory studio backdrop */
+    .hero-portrait {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 590px;
+      height: 758px;
+      object-fit: cover;
+      object-position: 50% 0%;
+      z-index: 3;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 4%, rgba(0, 0, 0, 0.6) 11%, black 19%);
+      mask-image: linear-gradient(to right, transparent 0%, transparent 4%, rgba(0, 0, 0, 0.6) 11%, black 19%);
+    }
+
+    /* Left editorial magazine typography */
+    .left-col {
+      position: absolute;
+      left: 60px;
+      top: 44px;
+      bottom: 36px;
+      width: 600px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 6;
+    }
+
+    .top-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 12px;
+    }
+
+    .lightstick-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .bar-sky {
+      width: 18px;
+      height: 5px;
+      border-radius: 99px;
+      background: #0EA5E9;
+    }
+
+    .bar-purple {
+      width: 18px;
+      height: 5px;
+      border-radius: 99px;
+      background: #9333EA;
+    }
+
+    .eyebrow-text {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: 0.11em;
+      color: #0369A1;
+    }
+
+    .headline {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 116px;
+      line-height: 0.92;
+      letter-spacing: -0.03em;
+      color: #0B1F3A;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+    }
+
+    .headline-accent {
+      background: linear-gradient(135deg, #0284C7 0%, #1D4ED8 75%, #4338CA 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .name-th {
+      font-family: 'Mitr', 'Prompt', sans-serif;
+      font-weight: 600;
+      font-size: 40px;
+      line-height: 1.22;
+      color: #0F294A;
+      margin-bottom: 4px;
+    }
+
+    .name-en {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 27px;
+      line-height: 1.2;
+      color: #335375;
+      letter-spacing: 0.01em;
+    }
+
+    .divider {
+      width: 82px;
+      height: 5px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #0EA5E9 0%, #EC4899 65%, #F59E0B 100%);
+      margin: 14px 0 14px;
+    }
+
+    .milestones {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .milestone-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+    }
+
+    .milestone-row {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .milestone-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-radius: 9px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .ge6-badge {
+      background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
+      color: #451A03;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+    }
+
+    .borderless-badge {
+      background: linear-gradient(135deg, #C81E6E 0%, #7C3AED 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.24);
+    }
+
+    .milestone-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 26px;
+      line-height: 1.2;
+      color: #0B1F3A;
+      white-space: nowrap;
+    }
+
+    .milestone-song {
+      font-family: 'Prompt', sans-serif;
+      font-weight: 500;
+      font-size: 20px;
+      line-height: 1.3;
+      color: #1E40AF;
+    }
+
+    .footer-anchor {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Outfit', 'Prompt', sans-serif;
+      font-weight: 600;
+      font-size: 19px;
+      color: #335375;
+      letter-spacing: 0.01em;
+    }
+
+    .footer-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0EA5E9, #EC4899);
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <svg class="hero-birds" viewBox="0 0 280 95" fill="none" aria-hidden="true">
+      <path d="M18 62 Q30 48 42 57 Q53 46 66 55" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+      <path d="M100 36 Q110 24 120 32 Q130 23 140 31" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+      <path d="M172 58 Q180 48 188 54 Q196 47 204 53" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      <path d="M226 24 Q233 17 240 22 Q247 16 254 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+    </svg>
+
+    <img class="hero-portrait" src="/assets/photos/full/kimi-to-doko-ka-e-ikitai.jpg" alt="">
+
+    <div class="left-col">
+      <div class="top-group">
+        <div class="eyebrow">
+          <span class="lightstick-bars">
+            <span class="bar-sky"></span>
+            <span class="bar-purple"></span>
+          </span>
+          <span class="eyebrow-text">BNK48 4TH GEN · TEAM NV</span>
+        </div>
+
+        <h1 class="headline">
+          <span>L</span><span class="headline-accent">BNK48</span>
+        </h1>
+
+        <div class="name-th">แอล สิริกร นิลกษาปน์</div>
+        <div class="name-en">Sirikorn Nilkasap</div>
+
+        <div class="divider"></div>
+
+        <div class="milestones">
+          <div class="milestone-item">
+            <div class="milestone-row">
+              <span class="milestone-badge ge6-badge">★ GE6 #13</span>
+              <span class="milestone-title">Wataridori Undergirls Center</span>
+            </div>
+            <div class="milestone-song">渡り鳥たちに空は見えない</div>
+          </div>
+
+          <div class="milestone-item">
+            <div class="milestone-row">
+              <span class="milestone-badge borderless-badge">★ 17th Single</span>
+              <span class="milestone-title">BORDERLESS Center</span>
+            </div>
+            <div class="milestone-song">国境のない時代</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-anchor">
+        <span class="footer-dot"></span>
+        <span>L's Fan Site &nbsp;·&nbsp; lsfansite.vercel.app</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1200, initial-scale=1.0">
+  <title>OG Wataridori Dash · L BNK48</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600;700&family=Outfit:wght@600;700;800&family=Prompt:wght@500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background: #060D1E;
+      font-family: 'Prompt', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background:
+        radial-gradient(640px 260px at 74% 88%, rgba(244, 114, 182, 0.24) 0%, rgba(244, 114, 182, 0.06) 52%, rgba(244, 114, 182, 0) 76%),
+        radial-gradient(560px 280px at 66% 52%, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 72%),
+        linear-gradient(155deg, #060D1E 0%, #0D1C42 48%, #1C2D6B 78%, #2E2B74 100%);
+    }
+
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #38BDF8 0%, #A78BFA 50%, #F472B6 78%, #FBBF24 100%);
+      z-index: 20;
+    }
+
+    /* Full-width pixel arcade stage layer */
+    #scene {
+      position: absolute;
+      inset: 0;
+      width: 1200px;
+      height: 630px;
+      image-rendering: pixelated;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Retro arcade HUD bar in upper-right */
+    .hud-bar {
+      position: absolute;
+      top: 44px;
+      right: 48px;
+      display: inline-flex;
+      align-items: center;
+      gap: 22px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: rgba(6, 13, 30, 0.64);
+      border: 1.5px solid rgba(56, 189, 248, 0.44);
+      box-shadow: 0 10px 28px rgba(3, 7, 18, 0.4);
+      z-index: 10;
+    }
+
+    .hud-stage {
+      font-family: 'Silkscreen', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.05em;
+      color: #7DD3FC;
+    }
+
+    .hud-score {
+      font-family: 'Silkscreen', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.05em;
+      color: #FDE047;
+    }
+
+    /* Left arcade promo column */
+    .left-col {
+      position: absolute;
+      left: 60px;
+      top: 48px;
+      bottom: 42px;
+      width: 575px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 10;
+    }
+
+    .top-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .arcade-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Silkscreen', 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.07em;
+      color: #7DD3FC;
+      margin-bottom: 16px;
+      text-shadow: 0 2px 10px rgba(7, 17, 40, 0.85);
+    }
+
+    .eyebrow-sq {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: #FBBF24;
+      box-shadow: 0 0 10px #FBBF24;
+    }
+
+    .game-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 88px;
+      line-height: 0.94;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      text-shadow:
+        0 6px 0 #0284C7,
+        0 14px 30px rgba(56, 189, 248, 0.45);
+      margin-bottom: 16px;
+    }
+
+    .game-title .dash-word {
+      display: block;
+      color: #FDE047;
+      text-shadow:
+        0 6px 0 #B45309,
+        0 14px 30px rgba(251, 191, 36, 0.4);
+    }
+
+    .subtitle-th {
+      font-family: 'Mitr', 'Prompt', sans-serif;
+      font-weight: 600;
+      font-size: 33px;
+      line-height: 1.28;
+      color: #E0F2FE;
+      text-shadow: 0 3px 14px rgba(6, 13, 30, 0.85);
+      margin-bottom: 20px;
+      white-space: nowrap;
+    }
+
+    .feature-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .feat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 600;
+      font-size: 17px;
+      line-height: 1.2;
+    }
+
+    .feat-cyan {
+      background: rgba(14, 165, 233, 0.22);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      color: #E0F2FE;
+    }
+
+    .feat-gold {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      color: #FEF08A;
+    }
+
+    .bottom-anchor {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 19px;
+      color: #BAE6FD;
+      text-shadow: 0 2px 10px rgba(6, 13, 30, 0.9);
+    }
+
+    .bottom-anchor-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #38BDF8;
+    }
+
+    /* Mascot sticker on bottom-right with crisp white sticker stroke */
+    .cat-mascot {
+      position: absolute;
+      right: 24px;
+      bottom: 18px;
+      width: 104px;
+      height: 104px;
+      z-index: 12;
+      transform: rotate(6deg);
+      filter:
+        drop-shadow(2px 0 0 #FFFFFF)
+        drop-shadow(-2px 0 0 #FFFFFF)
+        drop-shadow(0 2px 0 #FFFFFF)
+        drop-shadow(0 -2px 0 #FFFFFF)
+        drop-shadow(0 8px 18px rgba(6, 13, 30, 0.65));
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas-wrap">
+    <div class="top-bar"></div>
+    <canvas id="scene" width="1200" height="630"></canvas>
+
+    <div class="hud-bar">
+      <span class="hud-stage">STAGE 04 · SPRING DAWN</span>
+      <span class="hud-score">SCORE 01300</span>
+    </div>
+
+    <div class="left-col">
+      <div class="top-block">
+        <div class="arcade-eyebrow">
+          <span class="eyebrow-sq"></span>
+          <span>PIXEL MINI-GAME · L'S FAN SITE</span>
+        </div>
+
+        <h1 class="game-title">
+          WATARIDORI
+          <span class="dash-word">DASH</span>
+        </h1>
+
+        <p class="subtitle-th">เกมบินฝ่าสายลมไปกับแอล &amp; แมวดำ</p>
+
+        <div class="feature-strip">
+          <span class="feat-pill feat-cyan">3-Lane Pixel Arcade</span>
+          <span class="feat-pill feat-gold">★ เล่นฟรี · ตารางอันดับแฟนคลับ</span>
+        </div>
+      </div>
+
+      <div class="bottom-anchor">
+        <span class="bottom-anchor-dot"></span>
+        <span>lsfansite.vercel.app/watadoridash</span>
+      </div>
+    </div>
+
+    <img class="cat-mascot" src="/assets/gift-cat-bunny.png" alt="">
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      function bakeSprite(rows, palette) {
+        const h = rows.length;
+        const w = rows[0].length;
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const g = c.getContext('2d');
+        g.imageSmoothingEnabled = false;
+        for (let y = 0; y < h; y += 1) {
+          const row = rows[y];
+          for (let x = 0; x < w; x += 1) {
+            const ch = row[x];
+            if (ch === '.' || !palette[ch]) continue;
+            g.fillStyle = palette[ch];
+            g.fillRect(x, y, 1, 1);
+          }
+        }
+        return c;
+      }
+
+      const pL = {
+        h: '#161522',
+        d: '#2A2840',
+        f: '#F8FAFC',
+        c: '#BAE6FD',
+        s: '#FDE1CE',
+        b: '#FDA4AF',
+        e: '#0F172A',
+        w: '#FFFFFF',
+        n: '#1E3A8A',
+        g: '#FBBF24',
+        k: '#38BDF8',
+        p: '#A78BFA',
+        v: '#7C3AED',
+        r: '#F43F5E',
+      };
+
+      const lMid = bakeSprite([
+        '........................',
+        '......hhhhhhhhhh........',
+        '.....hhddhhhhddhh..f....',
+        '....hhhddhhhhddhh.fc....',
+        '....hhhhhhhhhhhhhff.....',
+        '....hhhhhhhhhhhhhh......',
+        '....hhsssehhsssehh......',
+        '....hhssswshssswsh......',
+        '....hhsbsssssssbsh......',
+        '....hhhssssssssshh......',
+        '....hhh.nnnnnnn.hh......',
+        '...kww..nwwgwwn..hh.....',
+        '..kkww..nwwwwwm..hh.....',
+        '..ppww..wwwwwww..hh.....',
+        '...pp...nwwgwwn.........',
+        '........wwwwwww.........',
+        '.........nn.nn..........',
+        '.........ss.ss..........',
+        '.........nn.nn..........',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+      ].map((r) => r.replace(/m/g, 'n')), pL);
+
+      const pCat = {
+        b: '#0F172A',
+        d: '#334155',
+        y: '#FDE047',
+        p: '#F472B6',
+        w: '#F8FAFC',
+        l: '#C4B5FD',
+        k: '#38BDF8',
+      };
+
+      const catBunny0 = bakeSprite([
+        '..ww....ww....',
+        '.wpw....wpw...',
+        '.wpw....wpw...',
+        '.wwb....bww...',
+        '.bpb....bpb...',
+        '.bbbbbbbbbb...',
+        '.bbybbbbybb...',
+        '.bbbbpbbbbb...',
+        '..bbbbbbbb..b.',
+        'kkbbbbbbbbbb..',
+        '.llbbbbbbb....',
+        '..bbbbbbbb....',
+        '...bb..bb.....',
+        '..............',
+        '..............',
+        '..............',
+      ], pCat);
+
+      const ringSky = bakeSprite([
+        '....cccccc....',
+        '..ccwwwwwwcc..',
+        '.cwcc....ccwc.',
+        '.cw........wc.',
+        'cw..........wc',
+        'cw....ww....wc',
+        'cw...wccw...wc',
+        'cw...wccw...wc',
+        'cw....ww....wc',
+        'cw..........wc',
+        '.cw........wc.',
+        '.cwcc....ccwc.',
+        '..ccwwwwwwcc..',
+        '....cccccc....',
+      ], { c: '#38BDF8', w: '#E0F2FE' });
+
+      const ringPurple = bakeSprite([
+        '....pppppp....',
+        '..ppwwwwwwpp..',
+        '.pwpp....ppwp.',
+        '.pw........wp.',
+        'pw..........wp',
+        'pw....ww....wp',
+        'pw...wppw...wp',
+        'pw...wppw...wp',
+        'pw....ww....wp',
+        'pw..........wp',
+        '.pw........wp.',
+        '.pwpp....ppwp.',
+        '..ppwwwwwwpp..',
+        '....pppppp....',
+      ], { p: '#A78BFA', w: '#F5F3FF' });
+
+      const potato = bakeSprite([
+        '.......gg.......',
+        '......gyyg......',
+        '.....goooog.....',
+        '......gggg......',
+        '....ggyyyygg....',
+        '...goooooooog...',
+        '....gggggggg....',
+        '...ggyyyyyygg...',
+        '..goooooooooog..',
+        '...gggggggggg...',
+        '....gyyyyyyg....',
+        '.....goooog.....',
+        '.......ww.......',
+        '.......ww.......',
+        '.......ww.......',
+        '.......ww.......',
+      ], { g: '#F59E0B', y: '#FDE047', o: '#D97706', w: '#FDE68A' });
+
+      const feather = bakeSprite([
+        '.........ppp..',
+        '.......ppwwwp.',
+        '......pwwwwggp',
+        '.....pwwwgggp.',
+        '....pwwwggp...',
+        '...pwwwgp.....',
+        '..pwwwp.......',
+        '..pwwp........',
+        '.pwwp.........',
+        '.pwp..........',
+        'pwp...........',
+        'pp............',
+        'p.............',
+        '..............',
+      ], { p: '#F472B6', w: '#FFF1F2', g: '#FDE047' });
+
+      const cloud = bakeSprite([
+        '.........ddddddddd..........',
+        '.......ddbbbbbbbbbdd........',
+        '......dbbbbbbbbbbbbbd.......',
+        '....ddbbbbllbbbbbbbbbd......',
+        '...dbbbbbllllbbbbbbbbbd.....',
+        '..dbbbbbbbbbbbbbbbbbbbbd....',
+        '.dbbbbbbbbbbbbbbbbbbbbbbd...',
+        '.dbbbbbbbbbbbbbbbbbbbbbbd...',
+        'dbbbbbbbbbbbbbbbbbbbbbbbbd..',
+        'dbbbbbbbbbbbbbbbbbbbbbbbbd..',
+        '.dddddddddddddddddddddddd...',
+        '.......yy.....yy............',
+        '......yy.....yy.............',
+        '.....yyy....yyy.............',
+        '......yy.....yy.............',
+        '.....yy.......y.............',
+        '....y.......................',
+        '............................',
+        '............................',
+        '............................',
+      ], { d: '#1E293B', b: '#475569', l: '#64748B', y: '#FACC15' });
+
+      const gust = bakeSprite([
+        '......cccccccccccc..........',
+        '....ccwwwwwwwwwwwwcc........',
+        '..ccww..........ccwwc.......',
+        '.cw................wc.......',
+        '....................c.......',
+        '..cccccccccccccccc..........',
+        'wwwwwwwwwwwwwwwwwwcc........',
+        '...................cc.......',
+        '....cccccccccccccccc........',
+        '..ccwwwwwwwwwwwwwwwcc.......',
+        '.cw................ww.......',
+        '..cc...............c........',
+        '....ccc.....................',
+        '............................',
+      ], { c: '#38BDF8', w: '#E0F2FE' });
+
+      // Crisp pixel-art city/station horizon silhouette along bottom right
+      const skyline = [
+        [596, 560, 44, 70],
+        [644, 540, 52, 90],
+        [700, 572, 36, 58],
+        [740, 526, 62, 104],
+        [806, 554, 48, 76],
+        [858, 536, 58, 94],
+        [920, 566, 40, 64],
+        [964, 520, 68, 110],
+        [1036, 548, 54, 82],
+        [1094, 564, 46, 66],
+        [1144, 536, 56, 94],
+      ];
+      for (let i = 0; i < skyline.length; i += 1) {
+        const [bx, by, bw, bh] = skyline[i];
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(9, 19, 46, 0.85)' : 'rgba(15, 29, 68, 0.82)';
+        ctx.fillRect(bx, by, bw, bh);
+        // Tiny lit pixel windows
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(253, 224, 71, 0.55)' : 'rgba(56, 189, 248, 0.42)';
+        for (let wy = by + 12; wy < 612; wy += 16) {
+          for (let wx = bx + 10; wx < bx + bw - 12; wx += 14) {
+            if (((wx + wy) % 3) !== 0) {
+              ctx.fillRect(wx, wy, 4, 6);
+            }
+          }
+        }
+      }
+
+      // Crisp twinkling pixel stars across upper & mid sky
+      const stars = [
+        [596, 94, 4, '#FDE047', 0.88],
+        [676, 42, 3, '#FFFFFF', 0.75],
+        [752, 128, 4, '#7DD3FC', 0.88],
+        [854, 112, 3, '#F472B6', 0.78],
+        [960, 118, 3, '#FFFFFF', 0.7],
+        [1118, 124, 4, '#FDE047', 0.85],
+        [640, 495, 3, '#BAE6FD', 0.65],
+        [838, 212, 3, '#FDE047', 0.72],
+        [996, 308, 3, '#7DD3FC', 0.68],
+      ];
+
+      for (const [sx, sy, sz, col, alpha] of stars) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = col;
+        ctx.fillRect(sx, sy, sz, sz);
+        if (sz >= 4) {
+          ctx.globalAlpha = alpha * 0.45;
+          ctx.fillRect(sx - sz, sy, sz, sz);
+          ctx.fillRect(sx + sz, sy, sz, sz);
+          ctx.fillRect(sx, sy - sz, sz, sz);
+          ctx.fillRect(sx, sy + sz, sz, sz);
+        }
+        ctx.restore();
+      }
+
+      // 3 glowing dashed arcade flight lanes on right half
+      const lanes = [215, 340, 465];
+      ctx.save();
+      ctx.setLineDash([14, 16]);
+      ctx.lineWidth = 2;
+      lanes.forEach((ly, idx) => {
+        ctx.strokeStyle = idx === 1 ? 'rgba(56, 189, 248, 0.38)' : 'rgba(148, 163, 184, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(622, ly);
+        ctx.lineTo(1155, ly);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Luminous dawn auras behind Pixel Bunny-Cat & Pixel L
+      const catHalo = ctx.createRadialGradient(662, 216, 12, 662, 216, 86);
+      catHalo.addColorStop(0, 'rgba(125, 211, 252, 0.34)');
+      catHalo.addColorStop(0.55, 'rgba(167, 139, 250, 0.14)');
+      catHalo.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = catHalo;
+      ctx.fillRect(568, 120, 190, 190);
+
+      const halo = ctx.createRadialGradient(773, 325, 24, 773, 325, 160);
+      halo.addColorStop(0, 'rgba(125, 211, 252, 0.36)');
+      halo.addColorStop(0.55, 'rgba(56, 189, 248, 0.14)');
+      halo.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(603, 160, 340, 340);
+
+      // Crisp pixel wind trails behind Pixel Bunny-Cat & Pixel L
+      const trails = [
+        { x: 580, y: 212, w: 44, h: 4, col: 'rgba(167, 139, 250, 0.5)' },
+        { x: 616, y: 318, w: 80, h: 5, col: 'rgba(56, 189, 248, 0.6)' },
+        { x: 636, y: 338, w: 64, h: 5, col: 'rgba(167, 139, 250, 0.55)' },
+        { x: 604, y: 358, w: 88, h: 5, col: 'rgba(56, 189, 248, 0.38)' },
+      ];
+      for (const t of trails) {
+        ctx.fillStyle = t.col;
+        ctx.fillRect(t.x, t.y, t.w, t.h);
+      }
+
+      function drawPixel(sprite, x, y, scale) {
+        ctx.drawImage(sprite, x, y, sprite.width * scale, sprite.height * scale);
+      }
+
+      // Pixel Bunny-Cat soaring behind/above L (lane 1)
+      drawPixel(catBunny0, 620, 168, 6);
+
+      // Hero-scale Pixel L (lMid: attached wings) soaring in center lane (lane 2)
+      drawPixel(lMid, 688, 244, 8);
+
+      // Well-spaced collectibles & hazards ahead across the 3 lanes
+      drawPixel(ringSky, 886, 305, 5);
+      drawPixel(feather, 952, 180, 5);
+      drawPixel(ringPurple, 920, 430, 5);
+      drawPixel(potato, 1048, 298, 5);
+      drawPixel(cloud, 1052, 166, 4);
+      drawPixel(gust, 1026, 436, 4);
+    })();
+  </script>
+</body>
+</html>

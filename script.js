@@ -943,6 +943,93 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /* ============ HERO BADGE CAROUSEL (MOBILE SWIPE) ============ */
+    const heroBadgesTrack = document.getElementById('hero-badges-track');
+    const heroBadgeSlides = heroBadgesTrack ? Array.from(heroBadgesTrack.querySelectorAll('.hero-badge-slide')) : [];
+    const heroBadgeDots = Array.from(document.querySelectorAll('.hero-badge-dot'));
+    const heroBadgesStatus = document.getElementById('hero-badges-status');
+
+    if (heroBadgesTrack && heroBadgeSlides.length > 0 && heroBadgeDots.length === heroBadgeSlides.length) {
+        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let activeBadgeIndex = 0;
+        let lastSettledIndex = 0;
+        let pendingTargetIndex = null;
+        let badgeRafId = 0;
+        let badgeSettleTimer = 0;
+
+        function getNearestSlideIndex() {
+            const trackCenter = heroBadgesTrack.scrollLeft + heroBadgesTrack.clientWidth / 2;
+            let bestIndex = 0;
+            let bestDistance = Infinity;
+            heroBadgeSlides.forEach((slide, idx) => {
+                const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+                const dist = Math.abs(slideCenter - trackCenter);
+                if (dist < bestDistance) {
+                    bestDistance = dist;
+                    bestIndex = idx;
+                }
+            });
+            return bestIndex;
+        }
+
+        function setActiveDot(index) {
+            if (index === activeBadgeIndex) return;
+            activeBadgeIndex = index;
+            heroBadgeDots.forEach((dot, idx) => {
+                if (idx === index) {
+                    dot.setAttribute('aria-current', 'true');
+                } else {
+                    dot.removeAttribute('aria-current');
+                }
+            });
+        }
+
+        function handleBadgeSettle() {
+            const settledIndex = getNearestSlideIndex();
+            pendingTargetIndex = null;
+            setActiveDot(settledIndex);
+            if (settledIndex !== lastSettledIndex) {
+                lastSettledIndex = settledIndex;
+                if (heroBadgesStatus) {
+                    const label = heroBadgeSlides[settledIndex].dataset.badgeLabel || '';
+                    heroBadgesStatus.textContent = `การ์ด ${settledIndex + 1} จาก ${heroBadgeSlides.length}: ${label}`;
+                }
+            }
+        }
+
+        heroBadgeDots.forEach((dot) => {
+            dot.addEventListener('click', () => {
+                const targetIdx = Number(dot.dataset.slide);
+                if (!Number.isInteger(targetIdx) || !heroBadgeSlides[targetIdx]) return;
+                pendingTargetIndex = targetIdx;
+                setActiveDot(targetIdx);
+                const slide = heroBadgeSlides[targetIdx];
+                const targetLeft = slide.offsetLeft - (heroBadgesTrack.clientWidth - slide.offsetWidth) / 2;
+                heroBadgesTrack.scrollTo({
+                    left: Math.max(0, targetLeft),
+                    behavior: reducedMotionQuery.matches ? 'auto' : 'smooth',
+                });
+            });
+        });
+
+        heroBadgesTrack.addEventListener('scroll', () => {
+            if (pendingTargetIndex === null && !badgeRafId) {
+                badgeRafId = window.requestAnimationFrame(() => {
+                    badgeRafId = 0;
+                    setActiveDot(getNearestSlideIndex());
+                });
+            }
+            if (!('onscrollend' in window)) {
+                window.clearTimeout(badgeSettleTimer);
+                badgeSettleTimer = window.setTimeout(handleBadgeSettle, 140);
+            }
+        }, { passive: true });
+
+        if ('onscrollend' in window) {
+            heroBadgesTrack.addEventListener('scrollend', handleBadgeSettle);
+        }
+    }
+
     /* ============ GLOBAL ESCAPE KEY HANDLER ============ */
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {

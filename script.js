@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ============ NAVBAR SCROLL & SCROLL-SPY ============ */
-    const nav = document.querySelector('nav');
+    const nav = document.querySelector('nav:not(.footer-nav)');
     const backToTopBtn = document.getElementById('back-to-top');
     const spySections = document.querySelectorAll('header#hero, main section[id]');
     const spyNavLinks = document.querySelectorAll('.nav-links a[href^="#"], .mobile-nav-links a[href^="#"]');

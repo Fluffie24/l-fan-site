@@ -68,7 +68,7 @@ body.game-body :where(a, code) {
     overflow-wrap: anywhere;
 }
 
-body.game-body :where(button, input:not([type="range"]), select, textarea, nav a) {
+body.game-body :where(button, input:not([type="range"]), select, textarea, nav:not(.footer-nav) a) {
     min-block-size: var(--target-size);
     min-inline-size: var(--target-size);
 }

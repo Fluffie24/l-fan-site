@@ -305,7 +305,7 @@ main {
 }
 
 /* ============ NAVIGATION (FIXED OVER FULL HERO -> FROSTED ON SCROLL) ============ */
-nav {
+nav:not(.footer-nav) {
     position: fixed;
     top: 0;
     left: 0;
@@ -814,6 +814,7 @@ section {
 
 .profile-photo {
     width: 100%;
+    height: auto;
     aspect-ratio: 4 / 5;
     border-radius: 18px;
     object-fit: cover;
@@ -3772,7 +3773,7 @@ button.song-pill.is-center.active {
 }
 
 @media (max-width: 900px) {
-    nav {
+    nav:not(.footer-nav) {
         padding: 0.8rem 1.15rem;
     }
 

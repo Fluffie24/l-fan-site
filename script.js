@@ -245,44 +245,146 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    /* ============ MOBILE FACTS CAROUSEL DOTS ============ */
+    /* ============ FACTS CAROUSEL (MOBILE) & PAGINATION (DESKTOP/TABLET) ============ */
     const factsGrid = document.querySelector('.facts-grid');
     const factsDotsRoot = document.getElementById('facts-dots');
-    if (factsGrid && factsDotsRoot) {
+    if (factsGrid) {
         const factCards = Array.from(factsGrid.querySelectorAll('.fact-card'));
-        const dots = factCards.map((_, idx) => {
-            const dot = document.createElement('button');
-            dot.type = 'button';
-            dot.className = idx === 0 ? 'fact-dot active' : 'fact-dot';
-            dot.setAttribute('aria-label', `Fact ${idx + 1}`);
-            dot.addEventListener('click', () => {
-                factCards[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
-            });
-            factsDotsRoot.appendChild(dot);
-            return dot;
-        });
 
-        let dotRaf = null;
-        const updateActiveFactDot = () => {
-            dotRaf = null;
-            const gridRect = factsGrid.getBoundingClientRect();
-            let closestIdx = 0;
-            let closestDist = Infinity;
-            factCards.forEach((card, idx) => {
-                const dist = Math.abs(card.getBoundingClientRect().left - gridRect.left);
-                if (dist < closestDist) {
-                    closestDist = dist;
-                    closestIdx = idx;
+        if (factsDotsRoot) {
+            const dots = factCards.map((_, idx) => {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = idx === 0 ? 'fact-dot active' : 'fact-dot';
+                dot.setAttribute('aria-label', `Fact ${idx + 1}`);
+                dot.addEventListener('click', () => {
+                    factCards[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+                });
+                factsDotsRoot.appendChild(dot);
+                return dot;
+            });
+
+            let dotRaf = null;
+            const updateActiveFactDot = () => {
+                dotRaf = null;
+                const gridRect = factsGrid.getBoundingClientRect();
+                let closestIdx = 0;
+                let closestDist = Infinity;
+                factCards.forEach((card, idx) => {
+                    const dist = Math.abs(card.getBoundingClientRect().left - gridRect.left);
+                    if (dist < closestDist) {
+                        closestDist = dist;
+                        closestIdx = idx;
+                    }
+                });
+                dots.forEach((d, idx) => d.classList.toggle('active', idx === closestIdx));
+            };
+
+            factsGrid.addEventListener('scroll', () => {
+                if (!dotRaf) {
+                    dotRaf = requestAnimationFrame(updateActiveFactDot);
+                }
+            }, { passive: true });
+        }
+
+        const factsPager = document.getElementById('facts-pager');
+        const factsPrev = document.getElementById('facts-prev');
+        const factsNext = document.getElementById('facts-next');
+        const factsPageNums = document.getElementById('facts-page-nums');
+        const factsPageStatus = document.getElementById('facts-page-status');
+
+        if (factsPager && factsPrev && factsNext && factsPageNums) {
+            const mobileFactsMq = window.matchMedia('(max-width: 768px)');
+            const tabletFactsMq = window.matchMedia('(max-width: 1040px)');
+            let currentFactsPage = 0;
+            let renderedTotalPages = 0;
+
+            function getFactsPerPage() {
+                if (mobileFactsMq.matches) return 0;
+                return tabletFactsMq.matches ? 6 : 8;
+            }
+
+            function renderFactsPage(announce = false) {
+                const perPage = getFactsPerPage();
+                if (perPage === 0) {
+                    factCards.forEach((card) => { card.hidden = false; });
+                    return;
+                }
+
+                const totalPages = Math.max(1, Math.ceil(factCards.length / perPage));
+                if (currentFactsPage >= totalPages) {
+                    currentFactsPage = totalPages - 1;
+                }
+
+                const start = currentFactsPage * perPage;
+                const end = start + perPage;
+                factCards.forEach((card, idx) => {
+                    card.hidden = idx < start || idx >= end;
+                });
+
+                if (totalPages !== renderedTotalPages) {
+                    renderedTotalPages = totalPages;
+                    const buttons = Array.from({ length: totalPages }, (_, pageIdx) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'facts-page-num';
+                        btn.textContent = String(pageIdx + 1);
+                        btn.setAttribute('aria-label', `หน้า ${pageIdx + 1}`);
+                        btn.addEventListener('click', () => {
+                            if (pageIdx === currentFactsPage) return;
+                            currentFactsPage = pageIdx;
+                            renderFactsPage(true);
+                        });
+                        return btn;
+                    });
+                    factsPageNums.replaceChildren(...buttons);
+                }
+
+                Array.from(factsPageNums.children).forEach((btn, idx) => {
+                    if (idx === currentFactsPage) {
+                        btn.setAttribute('aria-current', 'page');
+                    } else {
+                        btn.removeAttribute('aria-current');
+                    }
+                });
+
+                const prevWasFocused = document.activeElement === factsPrev;
+                const nextWasFocused = document.activeElement === factsNext;
+                factsPrev.disabled = currentFactsPage === 0;
+                factsNext.disabled = currentFactsPage >= totalPages - 1;
+                if (prevWasFocused && factsPrev.disabled && !factsNext.disabled) {
+                    factsNext.focus();
+                } else if (nextWasFocused && factsNext.disabled && !factsPrev.disabled) {
+                    factsPrev.focus();
+                }
+
+                factsPager.hidden = totalPages <= 1;
+
+                if (announce && factsPageStatus) {
+                    factsPageStatus.textContent = `หน้า ${currentFactsPage + 1} จาก ${totalPages}`;
+                }
+            }
+
+            factsPrev.addEventListener('click', () => {
+                if (currentFactsPage > 0) {
+                    currentFactsPage -= 1;
+                    renderFactsPage(true);
                 }
             });
-            dots.forEach((d, idx) => d.classList.toggle('active', idx === closestIdx));
-        };
 
-        factsGrid.addEventListener('scroll', () => {
-            if (!dotRaf) {
-                dotRaf = requestAnimationFrame(updateActiveFactDot);
-            }
-        }, { passive: true });
+            factsNext.addEventListener('click', () => {
+                const perPage = getFactsPerPage();
+                const totalPages = perPage > 0 ? Math.ceil(factCards.length / perPage) : 1;
+                if (currentFactsPage < totalPages - 1) {
+                    currentFactsPage += 1;
+                    renderFactsPage(true);
+                }
+            });
+
+            mobileFactsMq.addEventListener('change', () => renderFactsPage(false));
+            tabletFactsMq.addEventListener('change', () => renderFactsPage(false));
+            renderFactsPage(false);
+        }
     }
 
     /* ============ HIGHLIGHTS VIDEO SWITCHER (WITH COMING SOON SUPPORT) ============ */

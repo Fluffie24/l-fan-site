@@ -2877,6 +2877,10 @@ footer::before {
     transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
 }
 
+.fact-card[hidden] {
+    display: none;
+}
+
 .fact-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 18px 34px rgba(14, 116, 198, 0.14);
@@ -2946,8 +2950,83 @@ footer::before {
     line-height: 1.7;
 }
 
+.no-break {
+    white-space: nowrap;
+}
+
 .facts-swipe-meta {
     display: none;
+}
+
+.facts-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    margin-top: 1.35rem;
+}
+
+.facts-page-nums {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.facts-page-btn,
+.facts-page-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    border: 1.5px solid var(--border-sky);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--ink);
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(14, 116, 198, 0.08);
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.facts-page-btn {
+    padding: 0.5rem 1.05rem;
+    min-height: 38px;
+}
+
+.facts-page-num {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 0.65rem;
+}
+
+.facts-page-btn:hover:not(:disabled),
+.facts-page-num:hover:not([aria-current="page"]) {
+    transform: translateY(-2px);
+    border-color: var(--sky-bright);
+    box-shadow: 0 10px 20px rgba(14, 116, 198, 0.14);
+}
+
+.facts-page-num[aria-current="page"] {
+    background: var(--sky-gradient);
+    border-color: transparent;
+    color: var(--white);
+    font-weight: 700;
+    min-width: 42px;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28);
+}
+
+.facts-page-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.facts-page-btn:focus-visible,
+.facts-page-num:focus-visible {
+    outline: 2.5px solid var(--sky-bright);
+    outline-offset: 2px;
 }
 
 .facts-more-wrap {
@@ -4323,6 +4402,10 @@ button.song-pill.is-center.active {
     .fact-card p {
         font-size: 0.84rem;
         line-height: 1.65;
+    }
+
+    .facts-pager {
+        display: none;
     }
 
     .facts-swipe-meta {

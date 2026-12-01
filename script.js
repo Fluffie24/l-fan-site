@@ -612,10 +612,6 @@ document.addEventListener('DOMContentLoaded', () => {
         let isLoading = false;
         let initialized = false;
 
-        const compactFormatter = new Intl.NumberFormat('en', {
-            notation: 'compact',
-            maximumFractionDigits: 1,
-        });
         const exactFormatter = new Intl.NumberFormat('en');
         const dateFormatter = new Intl.DateTimeFormat('en-GB', {
             day: 'numeric',
@@ -721,8 +717,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 Object.entries(profile.stats).forEach(([key, value]) => {
                     const dd = iam48Widget.querySelector(`[data-stat="${key}"]`);
                     if (dd && typeof value === 'number' && Number.isFinite(value)) {
-                        dd.textContent = compactFormatter.format(value);
-                        dd.title = exactFormatter.format(value);
+                        dd.textContent = exactFormatter.format(value);
                     }
                 });
             }

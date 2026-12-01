@@ -5187,9 +5187,51 @@ button.song-pill.is-center.active {
         width: 94vw;
     }
 
+    .video-modal-frame {
+        gap: 0.7rem;
+    }
+
+    .video-modal-frame .lightbox-top {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.48rem 0.65rem;
+    }
+
+    .video-modal-frame .lightbox-meta {
+        display: contents;
+    }
+
+    .video-modal-frame .lightbox-cat {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+    }
+
+    .video-modal-frame .lightbox-actions {
+        grid-column: 2;
+        grid-row: 1;
+        gap: 0.5rem;
+    }
+
+    .video-modal-frame .lightbox-meta h3 {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        font-size: 0.98rem;
+        line-height: 1.35;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+    }
+
     .video-modal-ext {
-        padding: 0 0.65rem;
-        font-size: 0.74rem;
+        padding: 0 0.68rem;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+
+    .video-modal-stage {
+        border-radius: 12px;
     }
 
     .fanbase-grid {

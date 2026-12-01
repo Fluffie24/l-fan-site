@@ -578,11 +578,15 @@
                         </p>
                         <div class="wataridori-links">
                             <a href="https://www.youtube.com/live/hplcuzVZGbs?si=61-eiVexIQ1vmFJ4&t=6940"
-                                target="_blank" rel="noopener noreferrer" class="btn btn-sky-primary">
+                                target="_blank" rel="noopener noreferrer" class="btn btn-sky-primary"
+                                data-yt-modal="true" data-yt-id="hplcuzVZGbs" data-yt-start="6940"
+                                data-yt-tag="GE6 Speech" data-yt-title="สปีชประกาศผล GE6 — L BNK48">
                                 <i class="fas fa-play" aria-hidden="true"></i> สปีชประกาศผล GE6
                             </a>
                             <a href="https://www.youtube.com/watch?v=N2UNXRsw5Eg" target="_blank"
-                                rel="noopener noreferrer" class="btn btn-sky-outline">
+                                rel="noopener noreferrer" class="btn btn-sky-outline"
+                                data-yt-modal="true" data-yt-id="N2UNXRsw5Eg"
+                                data-yt-tag="NGT48 Original" data-yt-title="Wataridoritachi ni Sora wa Mienai (NGT48)">
                                 ฟังต้นฉบับ (NGT48)
                             </a>
                             <a href="https://ltraintodream.vercel.app/" target="_blank" rel="noopener noreferrer"
@@ -623,32 +627,47 @@
                     </div>
 
                     <div class="main-video-wrapper">
-                        <a id="main-video-link" href="https://www.youtube.com/watch?v=VJiLD4D8f7U" target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Watch BNK48 17th Single &quot;BORDERLESS&quot; on YouTube">
-                            <div class="main-video-display">
-                                <div id="coming-soon-stage" class="coming-soon-stage" hidden>
-                                    <svg class="cs-birds" viewBox="0 0 260 90" fill="none" aria-hidden="true">
-                                        <path d="M22 58 Q34 44 46 53 Q57 42 69 51" stroke="currentColor"
-                                            stroke-width="2" stroke-linecap="round" />
-                                        <path d="M104 30 Q114 19 124 27 Q133 18 144 26" stroke="currentColor"
-                                            stroke-width="1.8" stroke-linecap="round" />
-                                        <path d="M180 54 Q188 45 196 51 Q204 44 212 50" stroke="currentColor"
-                                            stroke-width="1.5" stroke-linecap="round" />
-                                    </svg>
-                                    <span class="cs-badge"><i class="fas fa-dove ui-icon icon-sun-bright"
-                                            aria-hidden="true"></i> COMING SOON</span>
-                                    <p class="cs-jp">渡り鳥たちに空は見えない</p>
-                                    <h4 class="cs-title">Wataridoritachi ni Sora wa Mienai</h4>
-                                    <span class="cs-meta">GE6 Undergirls Center (#13)</span>
-                                </div>
+                        <div class="main-video-display" id="main-video-display">
+                            <div id="coming-soon-stage" class="coming-soon-stage" hidden>
+                                <svg class="cs-birds" viewBox="0 0 260 90" fill="none" aria-hidden="true">
+                                    <path d="M22 58 Q34 44 46 53 Q57 42 69 51" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" />
+                                    <path d="M104 30 Q114 19 124 27 Q133 18 144 26" stroke="currentColor"
+                                        stroke-width="1.8" stroke-linecap="round" />
+                                    <path d="M180 54 Q188 45 196 51 Q204 44 212 50" stroke="currentColor"
+                                        stroke-width="1.5" stroke-linecap="round" />
+                                </svg>
+                                <span class="cs-badge"><i class="fas fa-dove ui-icon icon-sun-bright"
+                                        aria-hidden="true"></i> COMING SOON</span>
+                                <p class="cs-jp">渡り鳥たちに空は見えない</p>
+                                <h4 class="cs-title">Wataridoritachi ni Sora wa Mienai</h4>
+                                <span class="cs-meta">GE6 Undergirls Center (#13)</span>
+                            </div>
+                            <a id="main-video-link" class="main-video-trigger"
+                                href="https://www.youtube.com/watch?v=VJiLD4D8f7U" target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="เล่นวิดีโอ BNK48 17th Single &quot;BORDERLESS&quot;">
                                 <img id="main-video-img" src="https://img.youtube.com/vi/VJiLD4D8f7U/maxresdefault.jpg"
                                     alt="BNK48 17th Single &quot;BORDERLESS&quot;" loading="lazy" decoding="async">
                                 <div id="main-play-overlay" class="play-overlay">
                                     <div class="play-circle" aria-hidden="true"><i class="fas fa-play"></i></div>
                                 </div>
-                            </div>
-                        </a>
+                            </a>
+                            <div id="main-video-player" class="main-video-player" hidden></div>
+                        </div>
+                        <div class="main-video-actions" id="main-video-actions" hidden>
+                            <a id="main-video-external" class="video-action-pill"
+                                href="https://www.youtube.com/watch?v=VJiLD4D8f7U" target="_blank"
+                                rel="noopener noreferrer">
+                                <i class="fa-brands fa-youtube" aria-hidden="true"></i>
+                                <span>เปิดบน YouTube</span>
+                                <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                            </a>
+                            <button type="button" id="main-video-stop" class="video-action-pill video-stop-btn">
+                                <i class="fas fa-xmark" aria-hidden="true"></i>
+                                <span>ปิดตัวเล่น</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="scroller-wrapper">
@@ -1312,6 +1331,31 @@
                 <button type="button" class="lightbox-arrow next" id="lightbox-next" aria-label="รูปภาพถัดไป">
                     <i class="fas fa-chevron-right" aria-hidden="true"></i>
                 </button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="video-lightbox" class="video-lightbox" closedby="any" aria-labelledby="video-modal-title">
+        <div class="lightbox-frame video-modal-frame">
+            <div class="lightbox-top">
+                <div class="lightbox-meta">
+                    <span class="lightbox-cat" id="video-modal-tag">YouTube</span>
+                    <h3 id="video-modal-title">Video</h3>
+                </div>
+                <div class="lightbox-actions">
+                    <a id="video-modal-external" class="video-modal-ext" href="https://www.youtube.com/"
+                        target="_blank" rel="noopener noreferrer">
+                        <i class="fa-brands fa-youtube" aria-hidden="true"></i>
+                        <span>YouTube</span>
+                        <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    </a>
+                    <button type="button" class="lightbox-close" id="video-modal-close" aria-label="ปิดวิดีโอ">
+                        <i class="fas fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="video-modal-stage">
+                <div id="video-modal-player" class="video-modal-player"></div>
             </div>
         </div>
     </dialog>

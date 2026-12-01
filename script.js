@@ -189,6 +189,84 @@ document.addEventListener('DOMContentLoaded', () => {
         audio.addEventListener('play', () => syncAudioUI(true));
     }
 
+    /* ============ YOUTUBE EMBED & TOP-LAYER HELPERS ============ */
+    let stopInlineHighlightVideo = () => {};
+
+    function pauseBgMusic() {
+        if (audio && !audio.paused) {
+            audio.pause();
+        }
+    }
+
+    function isPlainLeftClick(event) {
+        return (
+            event.button === 0 &&
+            !event.metaKey &&
+            !event.ctrlKey &&
+            !event.shiftKey &&
+            !event.altKey
+        );
+    }
+
+    function createYouTubeIframe(videoId, { title, startSeconds } = {}) {
+        const params = new URLSearchParams({
+            autoplay: '1',
+            rel: '0',
+            playsinline: '1',
+        });
+        if (Number.isInteger(startSeconds) && startSeconds > 0) {
+            params.set('start', String(startSeconds));
+        }
+
+        const iframe = document.createElement('iframe');
+        iframe.className = 'yt-embed-iframe';
+        iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+        iframe.title = title ? `${title} — YouTube` : 'YouTube video player';
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        return iframe;
+    }
+
+    let supportsDisplayTransition;
+    function canTransitionDisplay() {
+        if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+        if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+            return false;
+        }
+        const probe = document.createElement('div');
+        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(probe);
+        getComputedStyle(probe).display;
+        probe.style.display = 'none';
+        supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+        probe.remove();
+        return supportsDisplayTransition;
+    }
+
+    function supportsTopLayerExit() {
+        return Boolean(window.CSS?.supports?.('overlay', 'auto')) && canTransitionDisplay();
+    }
+
+    async function closeTopLayer(element) {
+        if (!element || !element.open) return;
+        if (!supportsTopLayerExit()) {
+            element.setAttribute('data-closing', '');
+            const animations = element.getAnimations({ subtree: true });
+            if (animations.length > 0) {
+                await Promise.race([
+                    Promise.allSettled(animations.map((a) => a.finished)),
+                    new Promise((resolve) => setTimeout(resolve, 400)),
+                ]);
+            }
+            if (!element.hasAttribute('data-closing')) return;
+            element.removeAttribute('data-closing');
+        }
+        if (element.open) {
+            element.close();
+        }
+    }
+
     /* ============ AUTO AGE & YEARS ACTIVE (TEMPORAL + DURATION FORMAT) ============ */
     const ageEl = document.getElementById('l-age');
     if (ageEl) {
@@ -387,10 +465,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    /* ============ HIGHLIGHTS VIDEO SWITCHER (WITH COMING SOON SUPPORT) ============ */
+    /* ============ HIGHLIGHTS VIDEO SWITCHER (INLINE YOUTUBE + COMING SOON) ============ */
+    const mainDisplay = document.getElementById('main-video-display');
     const mainImg = document.getElementById('main-video-img');
     const comingSoonStage = document.getElementById('coming-soon-stage');
     const playOverlay = document.getElementById('main-play-overlay');
+    const mainPlayer = document.getElementById('main-video-player');
+    const mainActions = document.getElementById('main-video-actions');
+    const mainExternal = document.getElementById('main-video-external');
+    const mainStopBtn = document.getElementById('main-video-stop');
     const videoThumbs = Array.from(document.querySelectorAll('.video-thumb'));
 
     if (videoThumbs.length > 0) {
@@ -403,12 +486,57 @@ document.addEventListener('DOMContentLoaded', () => {
         const songPills = document.querySelectorAll('#discography-pills .song-pill');
         let currentIndex = 0;
         let switchTimer = null;
+        let isInlinePlaying = false;
+        let currentIsComingSoon = videoThumbs[0]?.dataset.comingSoon === 'true';
+        let currentVideoId = videoThumbs[0]?.dataset.id || '';
+        let currentTitleText = videoThumbs[0]?.dataset.title || '';
+
+        function playInlineVideo(videoId, titleText) {
+            if (!videoId || !mainPlayer) return;
+            pauseBgMusic();
+            mainPlayer.replaceChildren(createYouTubeIframe(videoId, { title: titleText }));
+            mainPlayer.hidden = false;
+            if (mainLink) mainLink.hidden = true;
+            if (comingSoonStage) comingSoonStage.hidden = true;
+            if (mainActions) mainActions.hidden = false;
+            if (mainDisplay) mainDisplay.classList.add('is-playing');
+            isInlinePlaying = true;
+        }
+
+        function stopInlineVideo({ restoreFocus = false } = {}) {
+            if (mainPlayer) {
+                mainPlayer.replaceChildren();
+                mainPlayer.hidden = true;
+            }
+            if (mainActions) mainActions.hidden = true;
+            if (mainDisplay) mainDisplay.classList.remove('is-playing');
+            isInlinePlaying = false;
+            if (!currentIsComingSoon && mainLink) {
+                mainLink.hidden = false;
+                if (restoreFocus) {
+                    mainLink.focus();
+                }
+            }
+        }
+
+        stopInlineHighlightVideo = () => stopInlineVideo();
 
         if (mainLink) {
             mainLink.addEventListener('click', (event) => {
-                if (mainLink.classList.contains('is-coming-soon')) {
+                if (currentIsComingSoon || mainLink.classList.contains('is-coming-soon')) {
                     event.preventDefault();
+                    return;
                 }
+                if (isPlainLeftClick(event) && currentVideoId) {
+                    event.preventDefault();
+                    playInlineVideo(currentVideoId, currentTitleText);
+                }
+            });
+        }
+
+        if (mainStopBtn) {
+            mainStopBtn.addEventListener('click', () => {
+                stopInlineVideo({ restoreFocus: true });
             });
         }
 
@@ -435,15 +563,22 @@ document.addEventListener('DOMContentLoaded', () => {
             currentIndex = (index + total) % total;
             const thumb = videoThumbs[currentIndex];
             const isComingSoon = thumb.dataset.comingSoon === 'true';
-            const videoId = thumb.dataset.id;
+            const videoId = thumb.dataset.id || '';
             const tagText = thumb.dataset.tag || '';
             const titleText = thumb.dataset.title || '';
 
+            currentIsComingSoon = isComingSoon;
+            currentVideoId = videoId;
+            currentTitleText = titleText;
+
             if (isComingSoon) {
+                stopInlineVideo();
                 if (comingSoonStage) comingSoonStage.hidden = false;
                 if (mainImg) mainImg.hidden = true;
                 if (playOverlay) playOverlay.hidden = true;
+                if (mainDisplay) mainDisplay.classList.add('is-coming-soon');
                 if (mainLink) {
+                    mainLink.hidden = true;
                     mainLink.href = '#highlights';
                     mainLink.removeAttribute('target');
                     mainLink.removeAttribute('rel');
@@ -455,14 +590,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (comingSoonStage) comingSoonStage.hidden = true;
                 if (mainImg) mainImg.hidden = false;
                 if (playOverlay) playOverlay.hidden = false;
+                if (mainDisplay) mainDisplay.classList.remove('is-coming-soon');
                 setMainThumbnail(videoId, titleText);
+                const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
                 if (mainLink) {
-                    mainLink.href = `https://www.youtube.com/watch?v=${videoId}`;
+                    mainLink.href = watchUrl;
                     mainLink.setAttribute('target', '_blank');
                     mainLink.setAttribute('rel', 'noopener noreferrer');
                     mainLink.classList.remove('is-coming-soon');
                     mainLink.removeAttribute('aria-disabled');
-                    mainLink.setAttribute('aria-label', `Watch ${titleText} on YouTube`);
+                    mainLink.setAttribute('aria-label', `เล่นวิดีโอ ${titleText}`);
+                }
+                if (mainExternal) {
+                    mainExternal.href = watchUrl;
+                }
+                if (isInlinePlaying) {
+                    playInlineVideo(videoId, titleText);
+                } else if (mainLink) {
+                    mainLink.hidden = false;
                 }
             }
 
@@ -1038,6 +1183,77 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
+    }
+
+    /* ============ NATIVE <DIALOG> YOUTUBE VIDEO MODAL ============ */
+    const videoDialog = document.getElementById('video-lightbox');
+    const videoModalPlayer = document.getElementById('video-modal-player');
+    const videoModalTitle = document.getElementById('video-modal-title');
+    const videoModalTag = document.getElementById('video-modal-tag');
+    const videoModalExternal = document.getElementById('video-modal-external');
+    const videoModalClose = document.getElementById('video-modal-close');
+    const ytModalTriggers = document.querySelectorAll('[data-yt-modal][data-yt-id]');
+
+    if (videoDialog && videoModalPlayer && ytModalTriggers.length > 0) {
+        ytModalTriggers.forEach((trigger) => {
+            trigger.addEventListener('click', (event) => {
+                if (!isPlainLeftClick(event)) return;
+                const videoId = trigger.dataset.ytId;
+                if (!videoId) return;
+
+                event.preventDefault();
+                stopInlineHighlightVideo();
+                pauseBgMusic();
+
+                const startSeconds = Number.parseInt(trigger.dataset.ytStart || '0', 10);
+                const title = trigger.dataset.ytTitle || trigger.textContent.trim() || 'YouTube Video';
+                const tag = trigger.dataset.ytTag || 'YouTube';
+
+                if (videoModalTag) videoModalTag.textContent = tag;
+                if (videoModalTitle) videoModalTitle.textContent = title;
+                if (videoModalExternal) {
+                    videoModalExternal.href = trigger.href || `https://www.youtube.com/watch?v=${videoId}`;
+                }
+
+                videoModalPlayer.replaceChildren(
+                    createYouTubeIframe(videoId, { title, startSeconds })
+                );
+
+                videoDialog.removeAttribute('data-closing');
+                if (!videoDialog.open) {
+                    videoDialog.showModal();
+                }
+            });
+        });
+
+        if (videoModalClose) {
+            videoModalClose.addEventListener('click', () => closeTopLayer(videoDialog));
+        }
+
+        videoDialog.addEventListener('cancel', (event) => {
+            event.preventDefault();
+            closeTopLayer(videoDialog);
+        });
+
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            videoDialog.addEventListener('click', (event) => {
+                if (event.target !== videoDialog) return;
+                const rect = videoDialog.getBoundingClientRect();
+                const isDialogContent =
+                    rect.top <= event.clientY &&
+                    event.clientY <= rect.top + rect.height &&
+                    rect.left <= event.clientX &&
+                    event.clientX <= rect.left + rect.width;
+                if (!isDialogContent) {
+                    closeTopLayer(videoDialog);
+                }
+            });
+        }
+
+        videoDialog.addEventListener('close', () => {
+            videoDialog.removeAttribute('data-closing');
+            videoModalPlayer.replaceChildren();
+        });
     }
 
     /* ============ HERO BADGE CAROUSEL (MOBILE SWIPE) ============ */

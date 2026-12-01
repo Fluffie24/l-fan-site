@@ -1483,12 +1483,21 @@ section {
     margin: 0 auto 1.45rem;
 }
 
-.main-video-wrapper a {
+.main-video-trigger {
     display: block;
+    width: 100%;
+    height: 100%;
     text-decoration: none;
+    position: relative;
 }
 
-.main-video-wrapper a.is-coming-soon {
+.main-video-trigger:focus-visible {
+    outline: 3px solid #38BDF8;
+    outline-offset: -3px;
+    border-radius: inherit;
+}
+
+.main-video-display.is-coming-soon {
     cursor: default;
 }
 
@@ -1504,7 +1513,7 @@ section {
     background: #0F1C3D;
 }
 
-.main-video-wrapper a:not(.is-coming-soon):hover .main-video-display {
+.main-video-display:not(.is-coming-soon):not(.is-playing):hover {
     transform: translateY(-4px);
     border-color: #F472B6;
 }
@@ -1516,8 +1525,64 @@ section {
     transition: transform 0.5s ease;
 }
 
-.main-video-wrapper a:not(.is-coming-soon):hover .main-video-display img {
+.main-video-display:not(.is-coming-soon):not(.is-playing):hover .main-video-trigger img {
     transform: scale(1.03);
+}
+
+.main-video-display.is-playing {
+    border-color: rgba(186, 230, 253, 0.36);
+}
+
+.main-video-player {
+    width: 100%;
+    height: 100%;
+    background: #000;
+}
+
+.yt-embed-iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+.main-video-actions {
+    margin-top: 0.72rem;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.video-action-pill {
+    padding: 0.42rem 0.9rem;
+    min-height: 36px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #E0F2FE;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.video-action-pill:hover,
+.video-action-pill:focus-visible {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: #38BDF8;
+    color: var(--white);
+}
+
+.video-stop-btn:hover,
+.video-stop-btn:focus-visible {
+    border-color: #F472B6;
 }
 
 /* Deep Royal Stage Wataridori Coming Soon Stage */
@@ -1562,6 +1627,9 @@ section {
 }
 
 .coming-soon-stage[hidden],
+.main-video-trigger[hidden],
+.main-video-player[hidden],
+.main-video-actions[hidden],
 #main-video-img[hidden],
 #main-play-overlay[hidden] {
     display: none;
@@ -1652,7 +1720,7 @@ section {
     transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.main-video-wrapper a:not(.is-coming-soon):hover .play-circle {
+.main-video-display:not(.is-coming-soon):not(.is-playing):hover .play-circle {
     transform: scale(1.12);
 }
 
@@ -2154,6 +2222,121 @@ section {
 .lightbox-arrow:hover {
     background: var(--sky-royal);
     transform: translateY(-50%) scale(1.06);
+}
+
+/* Native <dialog> YouTube Video Modal */
+.video-lightbox {
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    width: min(94vw, 900px);
+    max-width: 900px;
+    max-height: 92vh;
+    overflow: visible;
+    color: var(--white);
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .video-lightbox {
+        transform: scale(0.95);
+    }
+}
+
+.video-lightbox:modal {
+    overscroll-behavior: contain;
+}
+
+.video-lightbox::backdrop {
+    background-color: rgba(10, 18, 38, 0);
+    backdrop-filter: blur(0px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    transition-property: background-color, backdrop-filter, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+}
+
+.video-lightbox[open]:where(:not([data-closing])) {
+    opacity: 1;
+
+    @starting-style {
+        opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        transform: scale(1);
+
+        @starting-style {
+            transform: scale(0.95);
+        }
+    }
+
+    &::backdrop {
+        background-color: rgba(10, 18, 38, 0.84);
+        backdrop-filter: blur(6px);
+
+        @starting-style {
+            background-color: rgba(10, 18, 38, 0);
+            backdrop-filter: blur(0px);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .video-lightbox,
+    .video-lightbox::backdrop {
+        transition-duration: 0.1s;
+    }
+}
+
+.video-modal-frame {
+    width: 100%;
+}
+
+.video-modal-ext {
+    min-height: 34px;
+    padding: 0 0.78rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.1);
+    color: #E0F2FE;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.video-modal-ext:hover,
+.video-modal-ext:focus-visible {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: #38BDF8;
+    color: var(--white);
+}
+
+.video-modal-stage {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 75vh;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.video-modal-player {
+    width: 100%;
+    height: 100%;
 }
 
 .surface-card {
@@ -4736,6 +4919,15 @@ button.song-pill.is-center.active {
         margin-bottom: 0.95rem;
     }
 
+    .main-video-actions {
+        justify-content: space-between;
+    }
+
+    .video-action-pill {
+        font-size: 0.78rem;
+        padding: 0.38rem 0.78rem;
+    }
+
     .main-video-display {
         border-radius: 18px;
         min-height: 204px;
@@ -4991,6 +5183,15 @@ button.song-pill.is-center.active {
         max-height: 70vh;
     }
 
+    .video-lightbox {
+        width: 94vw;
+    }
+
+    .video-modal-ext {
+        padding: 0 0.65rem;
+        font-size: 0.74rem;
+    }
+
     .fanbase-grid {
         gap: 1.35rem;
     }
@@ -5145,7 +5346,9 @@ button.song-pill.is-center.active {
     }
 
     .iam48-replay-card:hover img,
-    .gallery-tile:hover img {
+    .gallery-tile:hover img,
+    .main-video-display:hover,
+    .main-video-display:hover .main-video-trigger img {
         transform: none;
     }
 

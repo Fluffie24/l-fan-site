@@ -97,12 +97,6 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (reqPath === '/__og_game.html') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    fs.createReadStream(path.join(SCRIPT_DIR, 'og-game.html')).pipe(res);
-    return;
-  }
-
   if (reqPath.startsWith('/assets/')) {
     const safeRel = path.normalize(reqPath.slice(1)).replace(/^(\.\.[/\\])+/, '');
     const fullPath = path.join(WORKSPACE, safeRel);
@@ -128,12 +122,6 @@ const jobs = [
     url: `${baseUrl}/__og_main.html`,
     png: path.join(tempDir, 'og-main-raw.png'),
     jpg: path.join(WORKSPACE, 'assets', 'og.jpg'),
-  },
-  {
-    name: 'game',
-    url: `${baseUrl}/__og_game.html`,
-    png: path.join(tempDir, 'og-game-raw.png'),
-    jpg: path.join(WORKSPACE, 'assets', 'og-watadoridash.jpg'),
   },
 ];
 

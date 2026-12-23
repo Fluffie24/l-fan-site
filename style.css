@@ -413,6 +413,9 @@ nav:not(.footer-nav) {
     display: inline-flex;
     align-items: center;
     gap: 0.58rem;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow-wrap: normal;
 }
 
 .logo-mascot {
@@ -467,6 +470,8 @@ nav:not(.footer-nav) {
     letter-spacing: -0.01em;
     color: var(--white);
     text-shadow: 0 2px 10px rgba(15, 23, 42, 0.32);
+    white-space: nowrap;
+    overflow-wrap: normal;
     transition: color 0.22s ease, text-shadow 0.22s ease;
 }
 
@@ -685,6 +690,9 @@ nav.scrolled .hamburger span {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow-wrap: normal;
 }
 
 .mobile-logo .logo-mascot {

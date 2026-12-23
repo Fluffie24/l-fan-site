@@ -64,7 +64,7 @@ body.game-body :where(p, li) {
     text-wrap: pretty;
 }
 
-body.game-body :where(a, code) {
+body.game-body :where(a:not(.logo), code) {
     overflow-wrap: anywhere;
 }
 

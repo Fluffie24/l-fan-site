@@ -1,4 +1,4 @@
-# L BNK48 Fan Website (`L's Fan Site`)
+# With L — L BNK48 Fan Website (`with-l.vercel.app`)
 
 เว็บไซต์แฟนคลับสำหรับ **แอล - สิริกร นิลกษาปน์ (L BNK48)** รุ่นที่ 4 ทีม NV พร้อมมินิเกมพิกเซล **Wataridori Dash**
 

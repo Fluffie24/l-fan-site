@@ -2,6 +2,28 @@
   "cleanUrls": false,
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "lsfansite.vercel.app"
+        }
+      ],
+      "destination": "https://with-l.vercel.app/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "lsfansite.vercel.app"
+        }
+      ],
+      "destination": "https://with-l.vercel.app/:path*",
+      "permanent": true
+    },
+    {
       "source": "/index.html",
       "destination": "/",
       "permanent": true
@@ -35,12 +57,21 @@
       "source": "/wataridoridash",
       "destination": "/watadoridash",
       "permanent": true
+    },
+    {
+      "source": "/wrapped.html",
+      "destination": "/wrapped",
+      "permanent": true
     }
   ],
   "rewrites": [
     {
       "source": "/watadoridash",
       "destination": "/watadoridash.html"
+    },
+    {
+      "source": "/wrapped",
+      "destination": "/wrapped.html"
     }
   ],
   "headers": [

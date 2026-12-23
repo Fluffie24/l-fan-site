@@ -86,7 +86,7 @@ function runAsync(cmd, args, timeoutMs = 30000) {
 }
 
 const browserPath = findBrowser();
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lsfansite-og-'));
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'with-l-og-'));
 
 const server = http.createServer((req, res) => {
   const reqPath = (req.url || '/').split('?')[0];

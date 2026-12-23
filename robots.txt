@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lsfansite.vercel.app/sitemap.xml
+Sitemap: https://with-l.vercel.app/sitemap.xml

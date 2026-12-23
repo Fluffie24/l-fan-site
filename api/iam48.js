@@ -81,7 +81,7 @@ async function fetchUpstream(url, acceptHeader) {
     const response = await fetch(url, {
         headers: {
             Accept: acceptHeader,
-            'User-Agent': 'Mozilla/5.0 (compatible; LFanSiteWidget/1.0)',
+            'User-Agent': 'Mozilla/5.0 (compatible; WithLWidget/1.0)',
         },
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
@@ -97,7 +97,7 @@ module.exports = async function handler(req, res) {
         return res.status(405).json({ error: 'Method not allowed' });
     }
 
-    const requestUrl = new URL(req.url || '/api/iam48', 'https://lsfansite.vercel.app');
+    const requestUrl = new URL(req.url || '/api/iam48', 'https://with-l.vercel.app');
     const rawSkip = Number.parseInt(requestUrl.searchParams.get('skip') || '0', 10);
     const rawTake = Number.parseInt(requestUrl.searchParams.get('take') || '8', 10);
 

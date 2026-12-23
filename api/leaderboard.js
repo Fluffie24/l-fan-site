@@ -328,7 +328,7 @@ function isAllowedOrigin(req) {
         const parsed = new URL(rawOrigin);
         const host = String(req.headers?.host || '').toLowerCase();
         if (host && parsed.host.toLowerCase() === host) return true;
-        if (parsed.hostname === 'lsfansite.vercel.app') return true;
+        if (parsed.hostname === 'with-l.vercel.app' || parsed.hostname === 'lsfansite.vercel.app') return true;
         if (parsed.protocol === 'https:' && parsed.hostname.endsWith('.vercel.app')) return true;
         if (
             (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') &&

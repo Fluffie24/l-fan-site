@@ -1766,7 +1766,7 @@
         document.body.appendChild(link);
         link.click();
         link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
     }
 
     async function handleDownload() {
@@ -1816,11 +1816,17 @@
             return;
         }
         try {
-            const blob = await canvasToPngBlob();
-            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            // Pass Promise directly so iOS/macOS Safari keeps the user gesture active
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': canvasToPngBlob() })]);
             showStatus('คัดลอกรูปภาพลงคลิปบอร์ดแล้ว! วางในแชตหรือ X ได้เลย');
         } catch {
-            showStatus('คัดลอกรูปภาพไม่สำเร็จ ลองกดบันทึกรูปภาพแทนได้เลย', { isError: true });
+            try {
+                const blob = await canvasToPngBlob();
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                showStatus('คัดลอกรูปภาพลงคลิปบอร์ดแล้ว! วางในแชตหรือ X ได้เลย');
+            } catch {
+                showStatus('คัดลอกรูปภาพไม่สำเร็จ ลองกดบันทึกรูปภาพแทนได้เลย', { isError: true });
+            }
         }
     }
 

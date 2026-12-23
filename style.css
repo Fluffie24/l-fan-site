@@ -412,23 +412,109 @@ nav:not(.footer-nav) {
     text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.58rem;
 }
 
-.logo-dot {
-    width: 11px;
-    height: 11px;
+.logo-mascot {
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #38BDF8, #F43F8E);
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+    padding: 3px;
+    background: #FFFFFF;
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.logo-mascot img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.logo-mascot-sm {
+    width: 30px;
+    height: 30px;
+    padding: 2.5px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .logo:hover .logo-mascot {
+        transform: rotate(-6deg) scale(1.06);
+    }
+}
+
+.logo-lockup {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    line-height: 1;
 }
 
 .logo-main {
-    font-size: 1.32rem;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.22em;
+    font-family: 'Outfit', 'Mitr', sans-serif;
+    font-size: 1.24rem;
+    letter-spacing: -0.01em;
     color: var(--white);
-    letter-spacing: 0.4px;
-    text-shadow: 0 2px 12px rgba(15, 23, 42, 0.35);
-    transition: color 0.25s ease, text-shadow 0.25s ease;
+    text-shadow: 0 2px 10px rgba(15, 23, 42, 0.32);
+    transition: color 0.22s ease, text-shadow 0.22s ease;
+}
+
+.logo-word {
+    font-weight: 700;
+}
+
+.logo-accent {
+    font-weight: 800;
+    font-size: 1.07em;
+    color: #7DD3FC;
+    transition: color 0.22s ease;
+}
+
+.logo-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+}
+
+.logo-sticks {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.5px;
+}
+
+.stick-sky {
+    width: 10px;
+    height: 3.5px;
+    border-radius: 999px;
+    background: #38BDF8;
+}
+
+.stick-purple {
+    width: 10px;
+    height: 3.5px;
+    border-radius: 999px;
+    background: #A855F7;
+}
+
+.logo-tag {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1;
+    transition: color 0.22s ease;
 }
 
 .nav-links {
@@ -445,6 +531,7 @@ nav:not(.footer-nav) {
     font-size: 0.88rem;
     padding: 0.48rem 0.95rem;
     border-radius: 999px;
+    white-space: nowrap;
     transition: color 0.22s ease, background 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
 }
 
@@ -479,9 +566,30 @@ nav.scrolled {
     padding: 0.82rem 5%;
 }
 
+nav.scrolled .logo-mascot {
+    border-color: #FBCFE8;
+    box-shadow: 0 3px 10px rgba(14, 116, 198, 0.14);
+}
+
 nav.scrolled .logo-main {
     color: var(--ink);
     text-shadow: none;
+}
+
+nav.scrolled .logo-accent {
+    color: #C81E6E;
+}
+
+nav.scrolled .stick-sky {
+    background: #0EA5E9;
+}
+
+nav.scrolled .stick-purple {
+    background: #9333EA;
+}
+
+nav.scrolled .logo-tag {
+    color: #0369A1;
 }
 
 nav.scrolled .nav-links a {
@@ -576,11 +684,34 @@ nav.scrolled .hamburger span {
 .mobile-logo {
     display: inline-flex;
     align-items: center;
-    gap: 0.42rem;
-    font-family: 'Outfit', sans-serif;
-    font-weight: 800;
-    font-size: 1.2rem;
-    color: var(--sky-royal);
+    gap: 0.5rem;
+}
+
+.mobile-logo .logo-mascot {
+    border-color: #FBCFE8;
+    box-shadow: 0 3px 8px rgba(14, 116, 198, 0.12);
+}
+
+.mobile-logo .logo-main {
+    font-size: 1.14rem;
+    color: var(--ink);
+    text-shadow: none;
+}
+
+.mobile-logo .logo-accent {
+    color: #C81E6E;
+}
+
+.mobile-logo .stick-sky {
+    background: #0EA5E9;
+}
+
+.mobile-logo .stick-purple {
+    background: #9333EA;
+}
+
+.mobile-logo .logo-tag {
+    color: #0369A1;
 }
 
 .close-menu {
@@ -4327,6 +4458,17 @@ button.song-pill.is-center.active {
     }
 }
 
+@media (max-width: 1120px) {
+    .nav-links {
+        gap: 0.15rem;
+    }
+
+    .nav-links a {
+        padding: 0.42rem 0.65rem;
+        font-size: 0.83rem;
+    }
+}
+
 @media (max-width: 900px) {
     nav:not(.footer-nav) {
         padding: 0.8rem 1.15rem;
@@ -4421,8 +4563,13 @@ button.song-pill.is-center.active {
         scroll-padding-top: 66px;
     }
 
+    .logo-mascot {
+        width: 32px;
+        height: 32px;
+    }
+
     .logo-main {
-        font-size: 1.16rem;
+        font-size: 1.12rem;
     }
 
     .hamburger {

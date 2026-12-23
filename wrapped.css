@@ -67,6 +67,12 @@ body.wrapped-body {
     caret-color: var(--w-pink-600);
 }
 
+@media (max-width: 1039px), (pointer: coarse) {
+    body.wrapped-body {
+        background-attachment: scroll;
+    }
+}
+
 body.wrapped-body ::selection {
     background: #FBCFE8;
     color: #16243D;
@@ -190,6 +196,7 @@ body.wrapped-body ::selection {
     background: var(--w-sky-50);
     border: 1.5px solid var(--w-border);
     min-width: 0;
+    overflow: hidden;
 }
 
 .stat-chip-rank {
@@ -254,7 +261,7 @@ body.wrapped-body ::selection {
 }
 
 /* ============ LEFT: CHECKLIST PANEL ============ */
-.checklist-panel {
+body.wrapped-body .checklist-panel {
     background: var(--w-surface);
     border: 2px solid var(--w-border);
     border-radius: 28px;
@@ -502,22 +509,24 @@ body.wrapped-body ::selection {
 .events-container {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 1rem;
 }
 
-.month-section {
+body.wrapped-body .month-section {
+    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.5rem;
 }
 
 .month-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.65rem;
-    padding: 0.25rem 0.15rem 0.1rem;
-    margin-top: 0.25rem;
+    gap: 0.35rem 0.65rem;
+    padding: 0.15rem 0.1rem 0.05rem;
+    margin-top: 0;
 }
 
 .month-title-wrap {
@@ -1232,6 +1241,8 @@ body.wrapped-body ::selection {
     gap: 0.55rem;
     cursor: pointer;
     text-align: left;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .format-btn-compact {
@@ -1290,7 +1301,8 @@ body.wrapped-body ::selection {
 .format-btn-text small {
     font-size: 0.7rem;
     color: var(--w-body);
-    white-space: nowrap;
+    white-space: normal;
+    line-height: 1.25;
 }
 
 /* Card Content Option Toggle */
@@ -1702,15 +1714,29 @@ dialog.wrapped-dialog::backdrop {
     }
 }
 
+@media (max-width: 768px) {
+    .search-input,
+    .text-input {
+        font-size: 1rem;
+    }
+}
+
 @media (max-width: 680px) {
     .wrapped-main {
-        padding: 5.5rem 0.85rem calc(6.5rem + env(safe-area-inset-bottom, 0px));
+        padding: 5.2rem 0.8rem calc(6.6rem + env(safe-area-inset-bottom, 0px));
     }
 
     .wrapped-hero {
-        padding: 1.15rem 1.1rem;
-        gap: 1rem;
+        grid-template-columns: minmax(0, 1fr);
+        text-align: center;
+        justify-items: center;
+        padding: 1.15rem 1rem;
+        gap: 0.9rem;
         border-radius: 24px;
+    }
+
+    .wrapped-hero-copy {
+        align-items: center;
     }
 
     .wrapped-avatar-wrap {
@@ -1726,18 +1752,54 @@ dialog.wrapped-dialog::backdrop {
     }
 
     .wrapped-stats-strip {
+        width: 100%;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+        text-align: left;
+    }
+
+    .stat-chip {
+        padding: 0.55rem 0.65rem;
+        gap: 0.48rem;
+        border-radius: 16px;
+    }
+
+    .stat-chip-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        font-size: 0.84rem;
+    }
+
+    .stat-chip-body strong {
+        font-size: 0.92rem;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    .stat-chip-body span {
+        font-size: 0.72rem;
+        white-space: normal;
+        line-height: 1.25;
+        overflow-wrap: break-word;
     }
 
     .stat-chip-rank {
         grid-column: 1 / -1;
+        justify-content: center;
+        text-align: center;
+        padding: 0.6rem 0.85rem;
     }
 
-    .checklist-panel,
+    body.wrapped-body .checklist-panel,
     .studio-card {
         padding: 1.05rem;
         border-radius: 22px;
+    }
+
+    .events-container {
+        gap: 0.85rem;
     }
 
     .event-ticket {
@@ -1771,27 +1833,59 @@ dialog.wrapped-dialog::backdrop {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .dialog-sheet {
+        padding: 0.95rem 1rem 1rem;
+        gap: 0.7rem;
+    }
+
+    #dialog-preview-img {
+        max-height: 52dvh;
+    }
+
     .dialog-actions {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
     }
 }
 
+@media (max-width: 400px) {
+    .month-en {
+        display: none;
+    }
+
+    .stat-chip {
+        padding: 0.5rem 0.55rem;
+        gap: 0.4rem;
+    }
+
+    .stat-chip-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        font-size: 0.78rem;
+    }
+
+    .stat-chip-body strong {
+        font-size: 0.88rem;
+    }
+
+    .stat-chip-body span {
+        font-size: 0.69rem;
+    }
+
+    .mobile-export-dock {
+        gap: 0.45rem;
+        padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+        padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+    }
+
+    .dock-btn {
+        padding: 0.46rem 0.68rem;
+        font-size: 0.78rem;
+    }
+}
+
 @media (max-width: 390px) {
-    .wrapped-hero {
-        grid-template-columns: minmax(0, 1fr);
-        text-align: center;
-        justify-items: center;
-    }
-
-    .wrapped-hero-copy {
-        align-items: center;
-    }
-
-    .wrapped-meta-row {
-        justify-content: center;
-    }
-
     .format-switch {
         grid-template-columns: minmax(0, 1fr);
     }

@@ -83,13 +83,39 @@ body.game-body nav.scrolled {
     padding: calc(0.45rem + env(safe-area-inset-top, 0px)) max(4%, env(safe-area-inset-right, 0px)) 0.45rem max(4%, env(safe-area-inset-left, 0px));
 }
 
-body.game-body nav.scrolled .logo-main {
-    color: var(--g-text);
-    font-size: 1.15rem;
+body.game-body nav.scrolled .logo-mascot,
+body.game-body .mobile-logo .logo-mascot {
+    width: 32px;
+    height: 32px;
+    border-color: rgba(125, 211, 252, 0.55);
+    box-shadow: 0 3px 10px rgba(2, 6, 23, 0.45);
 }
 
-body.game-body .logo-dot {
-    box-shadow: none;
+body.game-body nav.scrolled .logo-main,
+body.game-body .mobile-logo .logo-main {
+    color: var(--g-text);
+    font-size: 1.12rem;
+    text-shadow: none;
+}
+
+body.game-body nav.scrolled .logo-accent,
+body.game-body .mobile-logo .logo-accent {
+    color: #38BDF8;
+}
+
+body.game-body nav.scrolled .stick-sky,
+body.game-body .mobile-logo .stick-sky {
+    background: #38BDF8;
+}
+
+body.game-body nav.scrolled .stick-purple,
+body.game-body .mobile-logo .stick-purple {
+    background: #C084FC;
+}
+
+body.game-body nav.scrolled .logo-tag,
+body.game-body .mobile-logo .logo-tag {
+    color: #93C5FD;
 }
 
 body.game-body nav.scrolled .nav-links a {
@@ -137,10 +163,6 @@ body.game-body .mobile-menu {
 
 body.game-body .mobile-menu-header {
     border-bottom-color: var(--g-border);
-}
-
-body.game-body .mobile-logo {
-    color: var(--g-sky);
 }
 
 body.game-body .mobile-nav-links a {

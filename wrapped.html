@@ -168,7 +168,7 @@
                     <div class="stat-chip">
                         <span class="stat-chip-icon icon-sky-bg" aria-hidden="true"><i class="fas fa-ticket"></i></span>
                         <div class="stat-chip-body">
-                            <strong id="hero-count">0 / 43</strong>
+                            <strong id="hero-count">0 / 45</strong>
                             <span>งานที่ไปมา</span>
                         </div>
                     </div>
@@ -286,26 +286,44 @@
                             <p id="fan-name-hint" class="field-hint">เว้นว่างได้หากไม่ต้องการแสดงชื่อบนรูป</p>
                         </div>
 
+                        <!-- Template Switcher -->
+                        <div class="template-switch" role="group" aria-label="เลือกแบบการ์ด">
+                            <button type="button" class="template-btn" data-template="summary" aria-pressed="true">
+                                <i class="fas fa-chart-pie template-icon" aria-hidden="true"></i>
+                                <span class="template-btn-text">
+                                    <strong>การ์ดสรุป</strong>
+                                    <small>สถิติ · แรงก์ · แสตมป์</small>
+                                </span>
+                            </button>
+                            <button type="button" class="template-btn" data-template="checklist" aria-pressed="false">
+                                <i class="fas fa-table-list template-icon" aria-hidden="true"></i>
+                                <span class="template-btn-text">
+                                    <strong>เช็กลิสต์ทั้งปี</strong>
+                                    <small>ชื่องานครบ 12 เดือน</small>
+                                </span>
+                            </button>
+                        </div>
+
                         <!-- Format Switcher -->
                         <div class="format-switch" role="group" aria-label="เลือกรูปแบบการ์ด">
                             <button type="button" class="format-btn" data-format="feed" aria-pressed="true">
                                 <span class="format-shape shape-feed" aria-hidden="true"></span>
                                 <span class="format-btn-text">
                                     <strong>Feed (4:5)</strong>
-                                    <small>1080×1350 · IG / X</small>
+                                    <small>4:5 · IG / X</small>
                                 </span>
                             </button>
                             <button type="button" class="format-btn" data-format="story" aria-pressed="false">
                                 <span class="format-shape shape-story" aria-hidden="true"></span>
                                 <span class="format-btn-text">
                                     <strong>Story (9:16)</strong>
-                                    <small>1080×1920 · Story / TikTok</small>
+                                    <small>9:16 · Story / TikTok</small>
                                 </span>
                             </button>
                         </div>
 
                         <!-- Card Content Option -->
-                        <label class="card-option-toggle" for="show-calendar-toggle">
+                        <label class="card-option-toggle" for="show-calendar-toggle" data-summary-only>
                             <span class="card-option-label">
                                 <i class="far fa-calendar" aria-hidden="true"></i>
                                 <span>แสดงปฏิทินเดือนบนการ์ด</span>
@@ -355,7 +373,7 @@
     <!-- Sticky Mobile Bottom Export Dock (< 1040px) -->
     <div class="mobile-export-dock" id="mobile-export-dock" aria-label="แถบสรุปและบันทึกรูปภาพ">
         <div class="mobile-dock-info">
-            <strong id="mobile-dock-count">0 / 43 งาน</strong>
+            <strong id="mobile-dock-count">0 / 45 งาน</strong>
             <span id="mobile-dock-rank">ผู้ประสบภัยสายส่งใจ</span>
         </div>
         <div class="mobile-dock-actions">
@@ -382,6 +400,14 @@
             </div>
 
             <div class="dialog-controls-row">
+                <div class="dialog-template-row" role="group" aria-label="เปลี่ยนแบบการ์ดในหน้าตัวอย่าง">
+                    <button type="button" class="template-btn template-btn-compact" data-template="summary" aria-pressed="true">
+                        <strong>การ์ดสรุป</strong>
+                    </button>
+                    <button type="button" class="template-btn template-btn-compact" data-template="checklist" aria-pressed="false">
+                        <strong>เช็กลิสต์ทั้งปี</strong>
+                    </button>
+                </div>
                 <div class="dialog-format-row" role="group" aria-label="เปลี่ยนรูปแบบในหน้าตัวอย่าง">
                     <button type="button" class="format-btn format-btn-compact" data-format="feed" aria-pressed="true">
                         <strong>Feed 4:5</strong>
@@ -390,7 +416,7 @@
                         <strong>Story 9:16</strong>
                     </button>
                 </div>
-                <label class="card-option-toggle card-option-toggle-compact" for="dialog-show-calendar-toggle">
+                <label class="card-option-toggle card-option-toggle-compact" for="dialog-show-calendar-toggle" data-summary-only>
                     <input type="checkbox" id="dialog-show-calendar-toggle" class="ticket-checkbox option-checkbox" data-show-calendar checked>
                     <span>แสดงปฏิทินเดือน</span>
                 </label>

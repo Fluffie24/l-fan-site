@@ -1,6 +1,6 @@
 /**
  * L Wrapped 2026 — Interactive Checklist & HD Social Card Exporter
- * Pure client-side HTML5 Canvas renderer (Feed 1080×1350 & Story 1080×1920).
+ * Pure client-side HTML5 Canvas renderer (Summary & Detailed Checklist cards).
  */
 (() => {
     'use strict';
@@ -13,10 +13,42 @@
     const EVENT_MAP = new Map(EVENTS.map((ev) => [ev.id, ev]));
     const MONTH_MAP = new Map(MONTHS.map((m) => [m.num, m]));
 
-    const CANVAS_DIMS = {
-        feed: { width: 1080, height: 1350, fileSuffix: 'Feed' },
-        story: { width: 1080, height: 1920, fileSuffix: 'Story' },
+    const MONTH_FULL_EN = {
+        1: 'JANUARY',
+        2: 'FEBRUARY',
+        3: 'MARCH',
+        4: 'APRIL',
+        5: 'MAY',
+        6: 'JUNE',
+        7: 'JULY',
+        8: 'AUGUST',
+        9: 'SEPTEMBER',
+        10: 'OCTOBER',
+        11: 'NOVEMBER',
+        12: 'DECEMBER',
     };
+
+    const CANVAS_DIMS = {
+        summary: {
+            feed: { width: 1080, height: 1350, fileSuffix: 'Feed' },
+            story: { width: 1080, height: 1920, fileSuffix: 'Story' },
+        },
+        checklist: {
+            feed: { width: 1440, height: 1800, fileSuffix: 'Checklist-Feed' },
+            story: { width: 1260, height: 2240, fileSuffix: 'Checklist-Story' },
+        },
+    };
+
+    function getCanvasDims(template = state.template, format = state.format) {
+        const t = CANVAS_DIMS[template] || CANVAS_DIMS.summary;
+        return t[format] || t.feed;
+    }
+
+    function isEventCheckable(ev) {
+        return Boolean(ev) && ev.checkable !== false;
+    }
+
+    const CHECKABLE_EVENTS = EVENTS.filter(isEventCheckable);
 
     const FONT_DISPLAY = "'Outfit', 'Mitr', 'Prompt', sans-serif";
     const FONT_THAI_HEAD = "'Mitr', 'Prompt', 'Outfit', sans-serif";
@@ -31,6 +63,7 @@
         // Map<eventId, Set<dayId>> — single-day events store Set([ev.date]); multi-day events store selected subset
         checkedDays: new Map(),
         fanName: '',
+        template: 'summary',
         format: 'feed',
         showCalendar: true,
         filter: 'all',
@@ -71,7 +104,9 @@
         resetFiltersBtn: document.getElementById('reset-filters-btn'),
         fanNameInput: document.getElementById('fan-name-input'),
         fanNameCounter: document.getElementById('fan-name-counter'),
+        templateBtns: Array.from(document.querySelectorAll('[data-template]')),
         formatBtns: Array.from(document.querySelectorAll('[data-format]')),
+        summaryOnlyEls: Array.from(document.querySelectorAll('[data-summary-only]')),
         showCalendarInputs: Array.from(document.querySelectorAll('[data-show-calendar]')),
         previewFrame: document.getElementById('preview-frame'),
         canvas: document.getElementById('wrapped-preview-canvas'),
@@ -96,7 +131,7 @@
         ? CSS.supports('selector(:has(*))')
         : true;
 
-    /* ============ EVENT DAY HELPERS ============ */
+    /* ============ EVENT DAY & SLICE HELPERS ============ */
     function getEventDays(ev) {
         if (Array.isArray(ev.days) && ev.days.length > 0) {
             return ev.days;
@@ -104,33 +139,125 @@
         return [{ id: ev.date, label: ev.dateLabel, month: ev.month }];
     }
 
-    function isMultiDay(ev) {
-        return Array.isArray(ev.days) && ev.days.length > 1;
+    function pad2(n) {
+        return String(n).padStart(2, '0');
     }
+
+    function getDayNumber(dayId) {
+        const match = /^\d{4}-\d{2}-(\d{2})$/.exec(dayId || '');
+        return match ? Number(match[1]) : 0;
+    }
+
+    function formatShortDayRange(days) {
+        if (!days || days.length === 0) return '';
+        const nums = days.map((d) => getDayNumber(d.id)).filter((n) => n > 0);
+        if (nums.length === 0) return '';
+        if (nums.length === 1) return pad2(nums[0]);
+        return `${pad2(nums[0])}–${pad2(nums[nums.length - 1])}`;
+    }
+
+    function formatThaiSliceDate(days, monthNum) {
+        const mInfo = MONTH_MAP.get(monthNum);
+        const shortTh = mInfo ? mInfo.shortTh : '';
+        const nums = days.map((d) => getDayNumber(d.id)).filter((n) => n > 0);
+        if (nums.length === 0) return shortTh;
+        if (nums.length === 1) return `${nums[0]} ${shortTh}`;
+        return `${nums[0]}–${nums[nums.length - 1]} ${shortTh}`;
+    }
+
+    function buildEventSlices(events) {
+        const slices = [];
+        events.forEach((ev, orderIndex) => {
+            const evDays = [...getEventDays(ev)].sort((a, b) => a.id.localeCompare(b.id));
+            const byMonth = new Map();
+            evDays.forEach((d) => {
+                if (!byMonth.has(d.month)) byMonth.set(d.month, []);
+                byMonth.get(d.month).push(d);
+            });
+            const isCrossMonth = byMonth.size > 1;
+            byMonth.forEach((monthDays, monthNum) => {
+                const sortedDays = [...monthDays].sort((a, b) => a.id.localeCompare(b.id));
+                slices.push({
+                    sliceKey: `${ev.id}::m${monthNum}`,
+                    event: ev,
+                    month: monthNum,
+                    days: sortedDays,
+                    dateLabel: isCrossMonth ? formatThaiSliceDate(sortedDays, monthNum) : ev.dateLabel,
+                    dayRangeShort: formatShortDayRange(sortedDays),
+                    isCrossMonth,
+                    sortKey: sortedDays[0] ? sortedDays[0].id : ev.date,
+                    orderIndex,
+                });
+            });
+        });
+
+        slices.sort((a, b) => {
+            if (a.month !== b.month) return a.month - b.month;
+            const dateCmp = a.sortKey.localeCompare(b.sortKey);
+            if (dateCmp !== 0) return dateCmp;
+            return a.orderIndex - b.orderIndex;
+        });
+        return slices;
+    }
+
+    const EVENT_SLICES = buildEventSlices(EVENTS);
 
     function getSelectedDaySet(eventId) {
         return state.checkedDays.get(eventId) || null;
     }
 
     function isEventChecked(eventId) {
+        const ev = EVENT_MAP.get(eventId);
+        if (!isEventCheckable(ev)) return false;
         const set = state.checkedDays.get(eventId);
         return Boolean(set && set.size > 0);
     }
 
-    function isEventFullyChecked(ev) {
-        const set = state.checkedDays.get(ev.id);
-        return Boolean(set && set.size >= getEventDays(ev).length);
+    function getSliceSelectedCount(slice) {
+        if (!isEventCheckable(slice.event)) return 0;
+        const set = state.checkedDays.get(slice.event.id);
+        if (!set || set.size === 0) return 0;
+        let count = 0;
+        slice.days.forEach((d) => {
+            if (set.has(d.id)) count += 1;
+        });
+        return count;
+    }
+
+    function isSliceChecked(slice) {
+        return getSliceSelectedCount(slice) > 0;
+    }
+
+    function isSliceFullyChecked(slice) {
+        return getSliceSelectedCount(slice) >= slice.days.length && slice.days.length > 0;
+    }
+
+    function selectSliceDays(slice) {
+        if (!isEventCheckable(slice.event)) return;
+        let set = state.checkedDays.get(slice.event.id);
+        if (!set) {
+            set = new Set();
+            state.checkedDays.set(slice.event.id, set);
+        }
+        slice.days.forEach((d) => set.add(d.id));
+    }
+
+    function clearSliceDays(slice) {
+        const set = state.checkedDays.get(slice.event.id);
+        if (!set) return;
+        slice.days.forEach((d) => set.delete(d.id));
+        if (set.size === 0) {
+            state.checkedDays.delete(slice.event.id);
+        }
     }
 
     function selectAllDaysForEvent(ev) {
+        if (!isEventCheckable(ev)) return;
         state.checkedDays.set(ev.id, new Set(getEventDays(ev).map((d) => d.id)));
     }
 
-    function clearDaysForEvent(ev) {
-        state.checkedDays.delete(ev.id);
-    }
-
     function toggleSingleDay(ev, dayId, checked) {
+        if (!isEventCheckable(ev)) return;
         const validIds = new Set(getEventDays(ev).map((d) => d.id));
         if (!validIds.has(dayId)) return;
         let set = state.checkedDays.get(ev.id);
@@ -158,7 +285,7 @@
             if (parsed.checkedDays && typeof parsed.checkedDays === 'object' && !Array.isArray(parsed.checkedDays)) {
                 Object.entries(parsed.checkedDays).forEach(([eventId, dayIds]) => {
                     const ev = EVENT_MAP.get(eventId);
-                    if (!ev || !Array.isArray(dayIds)) return;
+                    if (!isEventCheckable(ev) || !Array.isArray(dayIds)) return;
                     const validIds = new Set(getEventDays(ev).map((d) => d.id));
                     const nextSet = new Set();
                     dayIds.forEach((dId) => {
@@ -172,12 +299,15 @@
                 // Backward-compatible migration from legacy checkedIds array
                 parsed.checkedIds.forEach((id) => {
                     const ev = EVENT_MAP.get(id);
-                    if (ev) selectAllDaysForEvent(ev);
+                    if (isEventCheckable(ev)) selectAllDaysForEvent(ev);
                 });
             }
 
             if (typeof parsed.fanName === 'string') {
                 state.fanName = parsed.fanName.slice(0, 26);
+            }
+            if (parsed.template === 'summary' || parsed.template === 'checklist') {
+                state.template = parsed.template;
             }
             if (parsed.format === 'feed' || parsed.format === 'story') {
                 state.format = parsed.format;
@@ -201,6 +331,7 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify({
                 checkedDays: serializedDays,
                 fanName: state.fanName,
+                template: state.template,
                 format: state.format,
                 showCalendar: state.showCalendar,
             }));
@@ -211,7 +342,7 @@
 
     /* ============ COMPUTED STATS & MULTI-FACTOR RANKING ============ */
     function getAttendedEvents() {
-        return EVENTS.filter((ev) => isEventChecked(ev.id));
+        return CHECKABLE_EVENTS.filter((ev) => isEventChecked(ev.id));
     }
 
     function evaluateRank({ count, total, milestoneCount, extraDays, activeMonths, hasBothHalves }) {
@@ -272,7 +403,7 @@
 
     function getStats() {
         const attended = getAttendedEvents();
-        const total = EVENTS.length;
+        const total = CHECKABLE_EVENTS.length;
         const count = attended.length;
         const pct = total > 0 ? Math.round((count / total) * 100) : 0;
 
@@ -345,18 +476,23 @@
         };
     }
 
-    function getFilteredEvents() {
+    function getFilteredSlices() {
         const query = state.search.trim().toLowerCase();
-        return EVENTS.filter((ev) => {
-            if (state.filter === 'checked' && !isEventChecked(ev.id)) {
-                return false;
+        return EVENT_SLICES.filter((slice) => {
+            const ev = slice.event;
+            if (state.filter === 'checked') {
+                if (!isEventCheckable(ev) || !isSliceChecked(slice)) {
+                    return false;
+                }
             }
             if (query) {
-                const month = MONTH_MAP.get(ev.month);
-                const dayLabels = getEventDays(ev).map((d) => d.label).join(' ');
+                const month = MONTH_MAP.get(slice.month);
+                const dayLabels = slice.days.map((d) => d.label).join(' ');
                 const haystack = [
                     ev.title,
+                    ev.shortTitle || '',
                     ev.location,
+                    slice.dateLabel,
                     ev.dateLabel,
                     ev.enDate,
                     dayLabels,
@@ -400,7 +536,7 @@
         const container = dom.eventsContainer;
         if (!container) return;
 
-        const filtered = getFilteredEvents();
+        const filtered = getFilteredSlices();
         container.innerHTML = '';
 
         if (filtered.length === 0) {
@@ -419,18 +555,19 @@
 
         if (dom.eventsEmpty) dom.eventsEmpty.hidden = true;
 
-        // Group filtered events by month
+        // Group filtered slices by month
         const groups = new Map();
-        filtered.forEach((ev) => {
-            if (!groups.has(ev.month)) groups.set(ev.month, []);
-            groups.get(ev.month).push(ev);
+        filtered.forEach((slice) => {
+            if (!groups.has(slice.month)) groups.set(slice.month, []);
+            groups.get(slice.month).push(slice);
         });
 
         const frag = document.createDocumentFragment();
-        groups.forEach((monthEvents, monthNum) => {
+        groups.forEach((monthSlices, monthNum) => {
             const monthInfo = MONTH_MAP.get(monthNum) || { fullTh: `เดือน ${monthNum}`, en: '' };
-            const checkedInMonth = monthEvents.filter((ev) => isEventChecked(ev.id)).length;
-            const allInMonthChecked = checkedInMonth === monthEvents.length;
+            const checkableSlices = monthSlices.filter((s) => isEventCheckable(s.event));
+            const checkedInMonth = checkableSlices.filter((s) => isSliceChecked(s)).length;
+            const allInMonthChecked = checkableSlices.length > 0 && checkedInMonth === checkableSlices.length;
 
             const section = createEl('section', 'month-section');
             section.setAttribute('aria-label', `${monthInfo.fullTh} 2026`);
@@ -445,7 +582,7 @@
             const countSpan = createEl(
                 'span',
                 `month-count${checkedInMonth > 0 ? ' has-checked' : ''}`,
-                `${checkedInMonth}/${monthEvents.length}`
+                `${checkedInMonth}/${checkableSlices.length}`
             );
             titleWrap.appendChild(countSpan);
 
@@ -455,11 +592,15 @@
                 allInMonthChecked ? 'ยกเลิกเดือนนี้' : 'ติ๊กทั้งเดือน'
             );
             toggleBtn.type = 'button';
+            if (checkableSlices.length === 0) {
+                toggleBtn.hidden = true;
+            }
             toggleBtn.addEventListener('click', () => {
-                if (allInMonthChecked) {
-                    monthEvents.forEach((ev) => clearDaysForEvent(ev));
+                const nowAllChecked = checkableSlices.length > 0 && checkableSlices.every((s) => isSliceChecked(s));
+                if (nowAllChecked) {
+                    checkableSlices.forEach((s) => clearSliceDays(s));
                 } else {
-                    monthEvents.forEach((ev) => selectAllDaysForEvent(ev));
+                    checkableSlices.forEach((s) => selectSliceDays(s));
                 }
                 state.lastClearedDays = null;
                 saveState();
@@ -471,31 +612,72 @@
             section.appendChild(header);
 
             const updateMonthHeader = () => {
-                const newCheckedInMonth = monthEvents.filter((item) => isEventChecked(item.id)).length;
-                countSpan.textContent = `${newCheckedInMonth}/${monthEvents.length}`;
+                const newCheckedInMonth = checkableSlices.filter((s) => isSliceChecked(s)).length;
+                countSpan.textContent = `${newCheckedInMonth}/${checkableSlices.length}`;
                 countSpan.classList.toggle('has-checked', newCheckedInMonth > 0);
-                toggleBtn.textContent = newCheckedInMonth === monthEvents.length ? 'ยกเลิกเดือนนี้' : 'ติ๊กทั้งเดือน';
+                toggleBtn.textContent = checkableSlices.length > 0 && newCheckedInMonth === checkableSlices.length
+                    ? 'ยกเลิกเดือนนี้'
+                    : 'ติ๊กทั้งเดือน';
             };
 
             const list = createEl('div', 'month-list');
-            monthEvents.forEach((ev) => {
-                const multi = isMultiDay(ev);
-                const evDays = getEventDays(ev);
-                const selectedSet = getSelectedDaySet(ev.id);
-                const selCount = selectedSet ? selectedSet.size : 0;
-                const allSelected = selCount >= evDays.length;
-                const partialSelected = selCount > 0 && selCount < evDays.length;
+            monthSlices.forEach((slice) => {
+                const ev = slice.event;
+                const checkable = isEventCheckable(ev);
+                const sliceDays = slice.days;
+                const multiInSlice = sliceDays.length > 1;
+
+                if (!checkable) {
+                    const row = createEl('div', 'event-ticket event-ticket-uncheckable');
+                    const iconWrap = createEl('span', 'ticket-uncheckable-icon');
+                    iconWrap.setAttribute('aria-hidden', 'true');
+                    iconWrap.appendChild(createEl('i', 'fas fa-calendar-day'));
+
+                    const datePill = createEl('span', 'ticket-date-pill ticket-date-pill-muted', slice.dateLabel);
+
+                    const body = createEl('span', 'ticket-body');
+                    body.appendChild(createEl('span', 'ticket-title', ev.title));
+
+                    const meta = createEl('span', 'ticket-meta');
+                    const loc = createEl('span', 'ticket-location');
+                    const locIcon = createEl('i', 'fas fa-location-dot');
+                    locIcon.setAttribute('aria-hidden', 'true');
+                    loc.appendChild(locIcon);
+                    loc.appendChild(document.createTextNode(ev.location));
+                    meta.appendChild(loc);
+
+                    const infoBadge = createEl('span', 'ticket-info-badge');
+                    const infoIcon = createEl('i', 'fas fa-circle-info');
+                    infoIcon.setAttribute('aria-hidden', 'true');
+                    infoBadge.appendChild(infoIcon);
+                    infoBadge.appendChild(document.createTextNode('ไม่มีรอบแฟนคลับ · ไม่เปิดเช็กอิน'));
+                    meta.appendChild(infoBadge);
+                    body.appendChild(meta);
+
+                    const side = createEl('span', 'ticket-side');
+
+                    row.appendChild(iconWrap);
+                    row.appendChild(datePill);
+                    row.appendChild(body);
+                    row.appendChild(side);
+                    list.appendChild(row);
+                    return;
+                }
+
+                const selCount = getSliceSelectedCount(slice);
+                const allSelected = selCount >= sliceDays.length;
+                const partialSelected = selCount > 0 && selCount < sliceDays.length;
 
                 const label = createEl('label', `event-ticket${!supportsHasSelector && selCount > 0 ? ' is-checked' : ''}`);
 
                 const input = document.createElement('input');
                 input.type = 'checkbox';
                 input.className = 'ticket-checkbox';
-                input.value = ev.id;
+                input.value = slice.sliceKey;
                 input.checked = allSelected;
                 input.indeterminate = partialSelected;
 
-                const datePill = createEl('span', 'ticket-date-pill', ev.dateLabel);
+                const datePill = createEl('span', 'ticket-date-pill', slice.dateLabel);
 
                 const body = createEl('span', 'ticket-body');
                 body.appendChild(createEl('span', 'ticket-title', ev.title));
@@ -507,6 +689,16 @@
                 loc.appendChild(locIcon);
                 loc.appendChild(document.createTextNode(ev.location));
                 meta.appendChild(loc);
+
+                if (slice.isCrossMonth) {
+                    const linkBadge = createEl('span', 'ticket-link-badge');
+                    const linkIcon = createEl('i', 'fas fa-link');
+                    linkIcon.setAttribute('aria-hidden', 'true');
+                    linkBadge.appendChild(linkIcon);
+                    linkBadge.appendChild(document.createTextNode(`งานต่อเนื่อง · ${ev.dateLabel}`));
+                    meta.appendChild(linkBadge);
+                }
+
                 body.appendChild(meta);
 
                 const side = createEl('span', 'ticket-side');
@@ -514,8 +706,8 @@
                 const stampIcon = createEl('i', 'fas fa-star');
                 stampIcon.setAttribute('aria-hidden', 'true');
                 const stampText = document.createTextNode(
-                    multi
-                        ? (allSelected ? 'ครบทุกวัน' : `ไป ${selCount}/${evDays.length} วัน`)
+                    multiInSlice
+                        ? (allSelected ? 'ครบทุกวัน' : `ไป ${selCount}/${sliceDays.length} วัน`)
                         : 'ไปมาแล้ว'
                 );
                 stamp.appendChild(stampIcon);
@@ -528,12 +720,12 @@
                 label.appendChild(body);
                 label.appendChild(side);
 
-                if (!multi) {
+                if (!multiInSlice) {
                     input.addEventListener('change', () => {
                         if (input.checked) {
-                            selectAllDaysForEvent(ev);
+                            selectSliceDays(slice);
                         } else {
-                            clearDaysForEvent(ev);
+                            clearSliceDays(slice);
                         }
                         if (!supportsHasSelector) {
                             label.classList.toggle('is-checked', input.checked);
@@ -553,7 +745,7 @@
 
                     const daysBar = createEl('div', 'ticket-days-bar');
                     daysBar.setAttribute('role', 'group');
-                    daysBar.setAttribute('aria-label', `เลือกวันที่ไป ${ev.title}`);
+                    daysBar.setAttribute('aria-label', `เลือกวันที่ไป ${ev.title} (${slice.dateLabel})`);
                     daysBar.appendChild(createEl('span', 'ticket-days-label', 'วันที่ไป:'));
 
                     const dayInputs = [];
@@ -562,14 +754,14 @@
                     allBtn.setAttribute('aria-pressed', String(allSelected));
 
                     const syncMultiCardUI = () => {
+                        const curCount = getSliceSelectedCount(slice);
+                        const isAll = curCount >= sliceDays.length;
+                        const isPartial = curCount > 0 && curCount < sliceDays.length;
                         const curSet = getSelectedDaySet(ev.id);
-                        const curCount = curSet ? curSet.size : 0;
-                        const isAll = curCount >= evDays.length;
-                        const isPartial = curCount > 0 && curCount < evDays.length;
 
                         input.checked = isAll;
                         input.indeterminate = isPartial;
-                        stampText.textContent = isAll ? 'ครบทุกวัน' : (isPartial ? `ไป ${curCount}/${evDays.length} วัน` : 'ครบทุกวัน');
+                        stampText.textContent = isAll ? 'ครบทุกวัน' : (isPartial ? `ไป ${curCount}/${sliceDays.length} วัน` : 'ครบทุกวัน');
                         allBtn.setAttribute('aria-pressed', String(isAll));
 
                         dayInputs.forEach(({ chip, dayInput, dayId }) => {
@@ -594,7 +786,8 @@
                         }
                     };
 
-                    evDays.forEach((day) => {
+                    const selectedSet = getSelectedDaySet(ev.id);
+                    sliceDays.forEach((day) => {
                         const active = Boolean(selectedSet && selectedSet.has(day.id));
                         const chip = createEl('label', `day-chip${!supportsHasSelector && active ? ' is-checked' : ''}`);
                         const dayInput = document.createElement('input');
@@ -619,21 +812,19 @@
                     });
 
                     allBtn.addEventListener('click', () => {
-                        if (isEventFullyChecked(ev)) {
-                            clearDaysForEvent(ev);
+                        if (isSliceFullyChecked(slice)) {
+                            clearSliceDays(slice);
                         } else {
-                            selectAllDaysForEvent(ev);
+                            selectSliceDays(slice);
                         }
                         syncMultiCardUI();
                     });
 
                     input.addEventListener('change', () => {
-                        const curSet = getSelectedDaySet(ev.id);
-                        const wasAll = Boolean(curSet && curSet.size >= evDays.length);
-                        if (wasAll) {
-                            clearDaysForEvent(ev);
+                        if (isSliceFullyChecked(slice)) {
+                            clearSliceDays(slice);
                         } else {
-                            selectAllDaysForEvent(ev);
+                            selectSliceDays(slice);
                         }
                         syncMultiCardUI();
                     });
@@ -672,6 +863,14 @@
             dom.clearAllBtn.setAttribute('aria-disabled', String(stats.count === 0));
         }
 
+        dom.templateBtns.forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(btn.dataset.template === state.template));
+        });
+
+        dom.summaryOnlyEls.forEach((el) => {
+            el.hidden = state.template !== 'summary';
+        });
+
         dom.formatBtns.forEach((btn) => {
             btn.setAttribute('aria-pressed', String(btn.dataset.format === state.format));
         });
@@ -686,6 +885,15 @@
 
         if (dom.previewFrame) {
             dom.previewFrame.dataset.format = state.format;
+        }
+
+        if (dom.canvas) {
+            dom.canvas.setAttribute(
+                'aria-label',
+                state.template === 'checklist'
+                    ? 'ตัวอย่างการ์ดเช็กลิสต์ทั้งปี L Wrapped 2026'
+                    : 'ตัวอย่างการ์ดสรุป L Wrapped 2026'
+            );
         }
 
         scheduleCardRender();
@@ -715,9 +923,13 @@
         if (document.fonts && typeof document.fonts.load === 'function') {
             fontTasks.push(
                 document.fonts.load(`800 64px "Outfit"`),
+                document.fonts.load(`700 24px "Outfit"`),
+                document.fonts.load(`700 24px "Mitr"`),
                 document.fonts.load(`600 32px "Mitr"`),
                 document.fonts.load(`700 24px "Prompt"`),
+                document.fonts.load(`600 18px "Prompt"`),
                 document.fonts.load(`500 20px "Prompt"`),
+                document.fonts.load(`400 16px "Prompt"`),
                 document.fonts.ready
             );
         }
@@ -762,10 +974,22 @@
 
     function segmentText(text) {
         if (!text) return [];
-        if (wordSegmenter) {
-            return Array.from(wordSegmenter.segment(text), (part) => part.segment);
+        const raw = wordSegmenter
+            ? Array.from(wordSegmenter.segment(text), (part) => part.segment)
+            : text.split(/(\s+)/).filter(Boolean);
+        // Keep opening brackets glued to the next token and closing brackets to the previous token
+        const merged = [];
+        for (let i = 0; i < raw.length; i += 1) {
+            const tok = raw[i];
+            if (/^[(\[「]+$/.test(tok) && i + 1 < raw.length && !/^\s+$/.test(raw[i + 1])) {
+                raw[i + 1] = tok + raw[i + 1];
+            } else if (/^[)\]」]+$/.test(tok) && merged.length > 0 && !/^\s+$/.test(merged[merged.length - 1])) {
+                merged[merged.length - 1] += tok;
+            } else {
+                merged.push(tok);
+            }
         }
-        return text.split(/(\s+)/).filter(Boolean);
+        return merged;
     }
 
     function wrapTextLines(ctx, text, maxWidth, maxLines = 2) {
@@ -846,18 +1070,92 @@
         ctx.restore();
     }
 
+    function drawHeartPath(ctx, cx, cy, size) {
+        const s = size / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + s * 0.78);
+        ctx.bezierCurveTo(cx - s * 1.18, cy + s * 0.14, cx - s * 1.18, cy - s * 0.92, cx, cy - s * 0.24);
+        ctx.bezierCurveTo(cx + s * 1.18, cy - s * 0.92, cx + s * 1.18, cy + s * 0.14, cx, cy + s * 0.78);
+        ctx.closePath();
+    }
+
     function drawHeart(ctx, cx, cy, size, color, alpha = 1) {
         ctx.save();
-        ctx.translate(cx, cy);
         ctx.globalAlpha = alpha;
         ctx.fillStyle = color;
-        ctx.beginPath();
-        const s = size / 2;
-        ctx.moveTo(0, s * 0.72);
-        ctx.bezierCurveTo(-s * 1.15, s * 0.1, -s * 1.15, -s * 0.9, 0, -s * 0.25);
-        ctx.bezierCurveTo(s * 1.15, -s * 0.9, s * 1.15, s * 0.1, 0, s * 0.72);
-        ctx.closePath();
+        drawHeartPath(ctx, cx, cy, size);
         ctx.fill();
+        ctx.restore();
+    }
+
+    function drawGlossyHeart(ctx, cx, cy, size, fillColor, strokeColor = null) {
+        ctx.save();
+        drawHeartPath(ctx, cx, cy, size);
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+        if (strokeColor) {
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+        }
+        // Tiny sticker highlight dot on upper-left lobe
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+        ctx.beginPath();
+        ctx.ellipse(
+            cx - size * 0.2,
+            cy - size * 0.18,
+            Math.max(1.4, size * 0.1),
+            Math.max(1.1, size * 0.065),
+            -0.55,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+        ctx.restore();
+    }
+
+    function drawHeartOutline(ctx, cx, cy, size, strokeColor, lineWidth = 2.1, fillColor = '#FFFFFF') {
+        ctx.save();
+        drawHeartPath(ctx, cx, cy, size);
+        if (fillColor) {
+            ctx.fillStyle = fillColor;
+            ctx.fill();
+        }
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = lineWidth;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawMiniCornerDoodle(ctx, x, y, w, h, monthNum, tone) {
+        const rightX = x + w - 18;
+        const botY = y + h - 18;
+        const variant = (monthNum - 1) % 3;
+        ctx.save();
+        if (variant === 0) {
+            // Tiny fluffy cloud + gliding Wataridori birds
+            ctx.globalAlpha = 0.26;
+            ctx.fillStyle = tone.accent;
+            ctx.beginPath();
+            ctx.arc(rightX - 38, botY - 8, 11, Math.PI * 0.5, Math.PI * 1.5);
+            ctx.arc(rightX - 24, botY - 14, 14, Math.PI * 1.05, Math.PI * 1.95);
+            ctx.arc(rightX - 11, botY - 7, 10, Math.PI * 1.5, Math.PI * 0.5);
+            ctx.closePath();
+            ctx.fill();
+            drawBird(ctx, rightX - 66, botY - 30, 18, tone.text, 1.8, 0.24);
+            drawBird(ctx, rightX - 44, botY - 36, 13, tone.accent, 1.6, 0.22);
+        } else if (variant === 1) {
+            // Twin sparkles + tiny pastel heart
+            drawSparkle(ctx, rightX - 20, botY - 18, 14, tone.accent, 0.26);
+            drawSparkle(ctx, rightX - 44, botY - 10, 8.5, '#F59E0B', 0.28);
+            drawHeart(ctx, rightX - 42, botY - 30, 13, '#F472B6', 0.24);
+        } else {
+            // Duo pastel hearts + sparkle
+            drawHeart(ctx, rightX - 18, botY - 14, 18, tone.accent, 0.24);
+            drawHeart(ctx, rightX - 38, botY - 24, 12, '#8B5CF6', 0.2);
+            drawSparkle(ctx, rightX - 50, botY - 12, 9, tone.text, 0.22);
+        }
         ctx.restore();
     }
 
@@ -1073,9 +1371,788 @@
         ctx.fillText(label, pillX + pillW / 2, y + h / 2 + 1);
     }
 
-    function renderWrappedCard(canvas, format = state.format) {
+    function renderWrappedCard(canvas, format = state.format, template = state.template) {
+        if (template === 'checklist') {
+            renderChecklistCard(canvas, format);
+        } else {
+            renderSummaryCard(canvas, format);
+        }
+    }
+
+    function drawCheckIcon(ctx, cx, cy, size, color, lineWidth = 2.6) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const r = size / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.56, cy + r * 0.04);
+        ctx.lineTo(cx - r * 0.14, cy + r * 0.46);
+        ctx.lineTo(cx + r * 0.62, cy - r * 0.42);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawCircleCheckbox(ctx, cx, cy, r, stateStyle = 'unchecked') {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+
+        if (stateStyle === 'full') {
+            ctx.fillStyle = '#FCE7F3';
+            ctx.fill();
+            ctx.strokeStyle = '#EC4899';
+            ctx.lineWidth = 2.1;
+            ctx.stroke();
+        } else if (stateStyle === 'partial') {
+            ctx.fillStyle = '#EDE9FE';
+            ctx.fill();
+            ctx.strokeStyle = '#8B5CF6';
+            ctx.lineWidth = 2.1;
+            ctx.stroke();
+        } else {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+            ctx.strokeStyle = '#F472B6';
+            ctx.lineWidth = 2.1;
+            ctx.stroke();
+            ctx.restore();
+            return;
+        }
+
+        // Oversized checkmark sweeping cleanly past the top-right rim
+        const tickWidth = r >= 9 ? 3.4 : 3.1;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.52, cy + r * 0.04);
+        ctx.lineTo(cx - r * 0.06, cy + r * 0.52);
+        ctx.lineTo(cx + r * 1.28, cy - r * 1.08);
+
+        // Soft cutout halo breaking across the circle rim
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.lineWidth = tickWidth + 2.4;
+        ctx.stroke();
+
+        ctx.strokeStyle = stateStyle === 'partial' ? '#7C3AED' : '#C81E6E';
+        ctx.lineWidth = tickWidth;
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawChecklistCard(ctx, { x, y, w, h, stats, slices, monthNum, tone, fontSize, lineH, headerH, headerInset, rowPadY, rowPadX, checkColW, checkGap, dateColW, dateGap, isStory, monthLayouts }) {
+        // Soft elevated pastel card shell
+        ctx.save();
+        ctx.shadowColor = 'rgba(14, 116, 198, 0.08)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 5;
+        fillRoundRect(ctx, x, y, w, h, 24, tone.cardBg);
+        ctx.restore();
+        strokeRoundRect(ctx, x, y, w, h, 24, tone.border, 2.2);
+
+        // Cute floating inset pill ribbon header
+        const hx = x + headerInset;
+        const hy = y + headerInset;
+        const hw = w - headerInset * 2;
+        const hGrad = ctx.createLinearGradient(hx, hy, hx + hw, hy);
+        hGrad.addColorStop(0, tone.headerStart);
+        hGrad.addColorStop(1, tone.headerEnd);
+        fillRoundRect(ctx, hx, hy, hw, headerH, 16, hGrad);
+        strokeRoundRect(ctx, hx, hy, hw, headerH, 16, 'rgba(255, 255, 255, 0.85)', 1.5);
+
+        // Header contents: sparkle + English month + white Thai pill + optional heart count pill
+        const mInfo = MONTH_MAP.get(monthNum) || { shortTh: `${monthNum}` };
+        const enName = MONTH_FULL_EN[monthNum] || (mInfo.en || '').toUpperCase();
+        const headCY = hy + headerH / 2 + 0.5;
+
+        drawSparkle(ctx, hx + 18, headCY, isStory ? 9.5 : 8.5, tone.accent, 0.9);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = `800 ${isStory ? 23 : 20.5}px ${FONT_DISPLAY}`;
+        ctx.fillStyle = tone.text;
+        ctx.fillText(enName, hx + 33, headCY + 0.5);
+        const enW = ctx.measureText(enName).width;
+
+        // Cute white Thai month mini-pill
+        const thText = mInfo.shortTh;
+        const thSize = isStory ? 16 : 14.5;
+        ctx.font = `600 ${thSize}px ${FONT_THAI_HEAD}`;
+        const thW = ctx.measureText(thText).width + 16;
+        const thH = isStory ? 26 : 24;
+        const thX = hx + 42 + enW;
+        const thY = headCY - thH / 2;
+        fillRoundRect(ctx, thX, thY, thW, thH, thH / 2, 'rgba(255, 255, 255, 0.92)');
+        ctx.textAlign = 'center';
+        ctx.fillStyle = tone.subText;
+        ctx.fillText(thText, thX + thW / 2, headCY + 0.5);
+
+        const checkableSlices = slices.filter((s) => isEventCheckable(s.event));
+        const checkedInMonth = checkableSlices.filter((s) => isSliceChecked(s)).length;
+        if (checkedInMonth > 0) {
+            const pillText = `${checkedInMonth}/${checkableSlices.length}`;
+            const pillFontSize = isStory ? 16 : 14.5;
+            ctx.font = `700 ${pillFontSize}px ${FONT_DISPLAY}`;
+            const textW = ctx.measureText(pillText).width;
+            const heartSize = isStory ? 12 : 11;
+            const pw = textW + heartSize + 24;
+            const ph = isStory ? 28 : 26;
+            const px = hx + hw - 8 - pw;
+            const py = headCY - ph / 2;
+            fillRoundRect(ctx, px, py, pw, ph, ph / 2, tone.accent);
+            drawHeart(ctx, px + 13, headCY + 0.5, heartSize, '#FFFFFF', 0.95);
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillText(pillText, px + 22, headCY + 1);
+        }
+
+        // Event rows
+        let curY = hy + headerH + 6;
+        const innerPadX = rowPadX;
+        const checkCX = x + innerPadX + checkColW / 2;
+        const dateX = x + innerPadX + checkColW + checkGap;
+        const titleX = dateX + dateColW + dateGap;
+        const titleFontBase = fontSize;
+
+        monthLayouts.forEach((item, idx) => {
+            const { slice, lines, rowH } = item;
+            const ev = slice.event;
+            const checkable = isEventCheckable(ev);
+            const selCount = checkable ? getSliceSelectedCount(slice) : 0;
+            const isFull = checkable && selCount >= slice.days.length;
+            const isPartial = checkable && selCount > 0 && !isFull;
+
+            if (isFull) {
+                fillRoundRect(ctx, x + 7, curY + 1.5, w - 14, rowH - 3, 12, 'rgba(252, 231, 243, 0.74)');
+            } else if (isPartial) {
+                fillRoundRect(ctx, x + 7, curY + 1.5, w - 14, rowH - 3, 12, 'rgba(237, 233, 254, 0.70)');
+            }
+
+            if (idx > 0 && !isFull && !isPartial) {
+                ctx.save();
+                ctx.setLineDash([2.5, 4.5]);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.36)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(x + innerPadX + 2, curY);
+                ctx.lineTo(x + w - innerPadX - 2, curY);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            const firstLineCY = curY + rowPadY + lineH * 0.52;
+
+            // Column 1: Circle checkbox with oversized overflowing tick (or muted sparkle for uncheckable)
+            const boxR = isStory ? 9.2 : 8.4;
+            if (!checkable) {
+                drawSparkle(ctx, checkCX, firstLineCY, isStory ? 9.5 : 8.5, '#94A3B8', 0.9);
+            } else if (isFull) {
+                drawCircleCheckbox(ctx, checkCX, firstLineCY, boxR, 'full');
+            } else if (isPartial) {
+                drawCircleCheckbox(ctx, checkCX, firstLineCY, boxR, 'partial');
+            } else {
+                drawCircleCheckbox(ctx, checkCX, firstLineCY, boxR, 'unchecked');
+            }
+
+            // Column 2: Cute soft rounded date tag
+            const dateTagH = Math.round(titleFontBase + 6);
+            const dateTagY = firstLineCY - dateTagH / 2 + 0.5;
+            const dateBg = !checkable
+                ? 'rgba(226, 232, 240, 0.7)'
+                : (isFull ? 'rgba(255, 255, 255, 0.88)' : (isPartial ? 'rgba(255, 255, 255, 0.88)' : tone.dateBg));
+            fillRoundRect(ctx, dateX - 2, dateTagY, dateColW + 2, dateTagH, 8, dateBg);
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const isRange = slice.dayRangeShort.length > 3;
+            const dateFontSize = isRange ? Math.max(13, titleFontBase - 2) : Math.max(14, titleFontBase - 0.5);
+            ctx.font = `700 ${dateFontSize}px ${FONT_DISPLAY}`;
+            ctx.fillStyle = !checkable
+                ? '#64748B'
+                : (isFull ? '#BE185D' : (isPartial ? '#6D28D9' : tone.text));
+            ctx.fillText(slice.dayRangeShort, dateX - 1 + dateColW / 2, firstLineCY + 1);
+
+            // Column 3: Larger Event Short Title
+            const weight = !checkable
+                ? 400
+                : ((isFull || isPartial) ? 600 : (stats.count === 0 ? 500 : 400));
+            ctx.font = `${weight} ${titleFontBase}px ${FONT_BODY}`;
+            ctx.fillStyle = !checkable
+                ? '#64748B'
+                : ((isFull || isPartial) ? '#0F172A' : (stats.count === 0 ? '#1E293B' : '#334155'));
+            ctx.textAlign = 'left';
+
+            lines.forEach((line, li) => {
+                const ly = curY + rowPadY + li * lineH + lineH * 0.52;
+                ctx.fillText(line, titleX, ly);
+            });
+
+            curY += rowH;
+        });
+
+        // Cozy low-opacity corner doodle when there is plenty of empty room
+        const remainingH = (y + h) - curY;
+        if (remainingH >= 75) {
+            drawMiniCornerDoodle(ctx, x, y, w, h, monthNum, tone);
+        }
+    }
+
+    function renderChecklistCard(canvas, format = state.format) {
         if (!canvas) return;
-        const dims = CANVAS_DIMS[format] || CANVAS_DIMS.feed;
+        const dims = getCanvasDims('checklist', format);
+        const W = dims.width;
+        const H = dims.height;
+        const isStory = format === 'story';
+
+        if (canvas.width !== W || canvas.height !== H) {
+            canvas.width = W;
+            canvas.height = H;
+        }
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const stats = getStats();
+        const fanName = state.fanName.trim();
+
+        // 1. Dreamy pastel cotton-candy sky backdrop
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, '#CFEFFF');
+        bgGrad.addColorStop(0.34, '#E8ECFF');
+        bgGrad.addColorStop(0.68, '#FFE5F3');
+        bgGrad.addColorStop(1, '#D8F1FF');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        const washTop = ctx.createRadialGradient(170, 110, 20, 170, 110, 620);
+        washTop.addColorStop(0, 'rgba(56, 189, 248, 0.30)');
+        washTop.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = washTop;
+        ctx.fillRect(0, 0, W, H);
+
+        const washBot = ctx.createRadialGradient(W - 140, H - 150, 20, W - 140, H - 150, 640);
+        washBot.addColorStop(0, 'rgba(244, 114, 182, 0.28)');
+        washBot.addColorStop(1, 'rgba(244, 114, 182, 0)');
+        ctx.fillStyle = washBot;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft pastel polka-dot grid
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.16)';
+        for (let dy = 20; dy < H; dy += 34) {
+            for (let dx = 20; dx < W; dx += 34) {
+                ctx.beginPath();
+                ctx.arc(dx, dy, 2.3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Cute clouds, Wataridori birds & margin sparkles/hearts
+        drawCloud(ctx, 115, isStory ? 56 : 24, isStory ? 0.95 : 0.78, 0.72);
+        drawCloud(ctx, W - 185, isStory ? H - 52 : H - 24, 1.0, 0.68);
+        drawBird(ctx, W - 260, isStory ? 52 : 24, 42, '#0284C7', 2.8, 0.32);
+        drawBird(ctx, W - 204, isStory ? 36 : 16, 30, '#EC4899', 2.4, 0.28);
+        if (isStory) {
+            drawSparkle(ctx, 90, H - 48, 15, '#FBBF24', 0.75);
+            drawHeart(ctx, 134, H - 42, 22, '#F472B6', 0.58);
+            drawSparkle(ctx, W - 82, 46, 13, '#A855F7', 0.62);
+        }
+
+        // 2. Keepsake Diary Card with dashed inner stitching & washi tape corners
+        const cardX = isStory ? 26 : 28;
+        const cardY = isStory ? 76 : 30;
+        const cardW = W - cardX * 2;
+        const cardH = isStory ? 2088 : 1740;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(14, 116, 198, 0.16)';
+        ctx.shadowBlur = 40;
+        ctx.shadowOffsetY = 16;
+        fillRoundRect(ctx, cardX, cardY, cardW, cardH, 42, '#FFFFFF');
+        ctx.restore();
+
+        strokeRoundRect(ctx, cardX, cardY, cardW, cardH, 42, '#93C5FD', 3.5);
+
+        // Cute pastel dashed inner stitching
+        ctx.save();
+        ctx.setLineDash([10, 8]);
+        strokeRoundRect(ctx, cardX + 12, cardY + 12, cardW - 24, cardH - 24, 32, '#F9A8D4', 2);
+        ctx.restore();
+
+        // Corner washi-tape strips (kept safely above header content)
+        drawWashiTape(ctx, cardX + 76, cardY + 4, 116, 26, -14, '#7DD3FC');
+        drawWashiTape(ctx, cardX + cardW - 76, cardY + 4, 116, 26, 14, '#F9A8D4');
+
+        // 3. Cute Editorial Header Band (no kicker above heading)
+        const padX = cardX + 24;
+        const innerW = cardW - 48;
+        const headerTop = cardY + (isStory ? 28 : 26);
+        const headerH = isStory ? 152 : 148;
+        const headerCY = headerTop + headerH / 2;
+
+        // Soft decorative corner sparkle near avatar
+        drawHeart(ctx, padX + 10, headerTop + 18, 16, '#F472B6', 0.55);
+        drawSparkle(ctx, padX + 148, headerTop + 20, 12, '#FBBF24', 0.85);
+
+        // Left: L portrait + tilted cat-bunny mascot sticker
+        const avatarR = isStory ? 62 : 60;
+        const avatarCX = padX + avatarR + 14;
+        const avatarCY = headerCY;
+
+        const ringGrad = ctx.createLinearGradient(
+            avatarCX - avatarR,
+            avatarCY - avatarR,
+            avatarCX + avatarR,
+            avatarCY + avatarR
+        );
+        ringGrad.addColorStop(0, '#0EA5E9');
+        ringGrad.addColorStop(0.5, '#8B5CF6');
+        ringGrad.addColorStop(1, '#EC4899');
+        ctx.beginPath();
+        ctx.arc(avatarCX, avatarCY, avatarR + 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = ringGrad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(avatarCX, avatarCY, avatarR + 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(avatarCX, avatarCY, avatarR - 1.5, 0, Math.PI * 2);
+        ctx.clip();
+        if (assets.profile) {
+            const iw = assets.profile.naturalWidth || assets.profile.width;
+            const ih = assets.profile.naturalHeight || assets.profile.height;
+            ctx.drawImage(
+                assets.profile,
+                iw * 0.12,
+                ih * 0.02,
+                iw * 0.82,
+                ih * 0.82,
+                avatarCX - avatarR,
+                avatarCY - avatarR,
+                avatarR * 2,
+                avatarR * 2
+            );
+        } else {
+            ctx.fillStyle = '#E0F2FE';
+            ctx.fillRect(avatarCX - avatarR, avatarCY - avatarR, avatarR * 2, avatarR * 2);
+            ctx.fillStyle = '#0369A1';
+            ctx.font = `800 44px ${FONT_DISPLAY}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('L', avatarCX, avatarCY + 2);
+        }
+        ctx.restore();
+
+        // Overlapping cat-bunny mascot sticker
+        const stSize = 56;
+        const stCX = avatarCX + avatarR * 0.72;
+        const stCY = avatarCY + avatarR * 0.64;
+        ctx.save();
+        ctx.translate(stCX, stCY);
+        ctx.rotate((10 * Math.PI) / 180);
+        ctx.shadowColor = 'rgba(200, 30, 110, 0.24)';
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, stSize / 2 + 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(stCX, stCY);
+        ctx.rotate((10 * Math.PI) / 180);
+        ctx.beginPath();
+        ctx.arc(0, 0, stSize / 2 + 4, 0, Math.PI * 2);
+        ctx.strokeStyle = '#F9A8D4';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        if (assets.mascot) {
+            ctx.drawImage(assets.mascot, -stSize * 0.44, -stSize * 0.44, stSize * 0.88, stSize * 0.88);
+        } else {
+            drawHeart(ctx, 0, 0, 24, '#C81E6E', 1);
+        }
+        ctx.restore();
+
+        // Right: Cute Ticket / Stamp Stat Box
+        const statW = isStory ? 344 : 396;
+        const statH = isStory ? 128 : 124;
+        const statX = padX + innerW - statW;
+        const statY = headerCY - statH / 2;
+
+        const statGrad = ctx.createLinearGradient(statX, statY, statX + statW, statY + statH);
+        statGrad.addColorStop(0, '#EFF8FF');
+        statGrad.addColorStop(1, '#FFF0F7');
+        ctx.save();
+        ctx.shadowColor = 'rgba(14, 116, 198, 0.1)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 5;
+        fillRoundRect(ctx, statX, statY, statW, statH, 26, statGrad);
+        ctx.restore();
+        strokeRoundRect(ctx, statX, statY, statW, statH, 26, '#93C5FD', 2.4);
+
+        // Cute inner dashed ticket frame
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        strokeRoundRect(ctx, statX + 7, statY + 7, statW - 14, statH - 14, 20, 'rgba(244, 114, 182, 0.45)', 1.5);
+        ctx.restore();
+
+        // Count line inside stat box
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        const bigNumStr = String(stats.count);
+        ctx.font = `800 ${isStory ? 44 : 46}px ${FONT_DISPLAY}`;
+        ctx.fillStyle = '#16243D';
+        ctx.fillText(bigNumStr, statX + 22, statY + (isStory ? 50 : 48));
+        const bigNumW = ctx.measureText(bigNumStr).width;
+
+        ctx.font = `600 ${isStory ? 21 : 22}px ${FONT_THAI_HEAD}`;
+        ctx.fillStyle = '#0369A1';
+        ctx.fillText(`/ ${stats.total} งาน`, statX + 28 + bigNumW, statY + (isStory ? 47 : 45));
+
+        ctx.textAlign = 'right';
+        ctx.font = `800 ${isStory ? 25 : 26}px ${FONT_DISPLAY}`;
+        ctx.fillStyle = '#C81E6E';
+        ctx.fillText(`${stats.pct}%`, statX + statW - 22, statY + (isStory ? 47 : 45));
+
+        // Progress bar with mini heart tip when pct > 0
+        const pBarX = statX + 22;
+        const pBarY = statY + (isStory ? 62 : 60);
+        const pBarW = statW - 44;
+        const pBarH = 12;
+        fillRoundRect(ctx, pBarX, pBarY, pBarW, pBarH, 6, '#DBEAFE');
+        if (stats.pct > 0) {
+            const fillW = Math.max(pBarH, (pBarW * Math.min(100, stats.pct)) / 100);
+            const progGrad = ctx.createLinearGradient(pBarX, pBarY, pBarX + pBarW, pBarY);
+            progGrad.addColorStop(0, '#0EA5E9');
+            progGrad.addColorStop(0.55, '#8B5CF6');
+            progGrad.addColorStop(1, '#EC4899');
+            fillRoundRect(ctx, pBarX, pBarY, fillW, pBarH, 6, progGrad);
+            drawGlossyHeart(ctx, pBarX + fillW, pBarY + pBarH / 2, 16, '#EC4899', '#FFFFFF');
+        }
+
+        // Compact Rank Pill inside stat box
+        drawRankTagPill(ctx, {
+            rank: stats.rank,
+            x: statX + statW / 2,
+            y: statY + (isStory ? 83 : 81),
+            h: 32,
+            isStory: false,
+            align: 'center',
+            maxWidth: statW - 34,
+        });
+
+        // Center-Left: Bubbly Headline + Dual-Color Penlights + Fan Ribbon + Thai Subtitle
+        const textStartX = avatarCX + avatarR + 30;
+        const textMaxW = statX - textStartX - 20;
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        const titleSize = fitFontSize(ctx, 'L Wrapped 2026', {
+            maxWidth: textMaxW - 54,
+            maxSize: isStory ? 62 : 68,
+            minSize: 44,
+            weight: 800,
+            family: FONT_DISPLAY,
+        });
+        ctx.font = `800 ${titleSize}px ${FONT_DISPLAY}`;
+        const h1 = 'L Wrapped ';
+        const h2 = '2026';
+        const h1W = ctx.measureText(h1).width;
+        const h2W = ctx.measureText(h2).width;
+        const titleBaselineY = headerCY - 7;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(236, 72, 153, 0.16)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 3;
+        ctx.fillStyle = '#16243D';
+        ctx.fillText(h1, textStartX, titleBaselineY);
+        ctx.fillStyle = '#C81E6E';
+        ctx.fillText(h2, textStartX + h1W, titleBaselineY);
+        ctx.restore();
+
+        // Dual-color With L mini penlight sticks (Sky + Lavender) + sparkle
+        const stickX = textStartX + h1W + h2W + 18;
+        const stickY = titleBaselineY - titleSize * 0.54;
+        ctx.save();
+        ctx.translate(stickX, stickY + 14);
+        ctx.rotate(-0.22);
+        fillRoundRect(ctx, -4, -18, 8, 28, 4, '#38BDF8');
+        fillRoundRect(ctx, -3, 10, 6, 8, 2, '#94A3B8');
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(stickX + 16, stickY + 18);
+        ctx.rotate(0.2);
+        fillRoundRect(ctx, -4, -18, 8, 28, 4, '#A855F7');
+        fillRoundRect(ctx, -3, 10, 6, 8, 2, '#94A3B8');
+        ctx.restore();
+        drawSparkle(ctx, stickX + 34, stickY + 4, 11, '#FBBF24', 0.92);
+
+        // Below heading: Fan Name Pill + sweet Thai subtitle
+        const fanText = fanName || 'ผู้ประสบภัยพิบัติ · L’s Fan';
+        const fanPillH = 40;
+        const fanPillY = headerCY + 14;
+        const fanSize = fitFontSize(ctx, fanText, {
+            maxWidth: Math.min(textMaxW - 58, 360),
+            maxSize: 21,
+            minSize: 16,
+            weight: 600,
+            family: FONT_THAI_HEAD,
+        });
+        ctx.font = `600 ${fanSize}px ${FONT_THAI_HEAD}`;
+        const clippedFan = wrapTextLines(ctx, fanText, Math.min(textMaxW - 58, 360), 1)[0] || fanText;
+        const fanPillW = Math.min(textMaxW, Math.max(170, ctx.measureText(clippedFan).width + 60));
+
+        fillRoundRect(ctx, textStartX, fanPillY, fanPillW, fanPillH, fanPillH / 2, '#FCE7F3');
+        strokeRoundRect(ctx, textStartX, fanPillY, fanPillW, fanPillH, fanPillH / 2, '#F9A8D4', 2);
+        drawGlossyHeart(ctx, textStartX + 23, fanPillY + fanPillH / 2 + 0.5, 17, '#EC4899');
+        ctx.fillStyle = '#9D174D';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(clippedFan, textStartX + 40, fanPillY + fanPillH / 2 + 1);
+
+        const subGap = 14;
+        const subX = textStartX + fanPillW + subGap;
+        const subAvailW = textStartX + textMaxW - subX;
+        if (subAvailW > 135) {
+            ctx.font = `500 ${isStory ? 18 : 19}px ${FONT_THAI_HEAD}`;
+            ctx.fillStyle = '#64748B';
+            ctx.fillText('ความทรงจำปี 2026', subX, fanPillY + fanPillH / 2 + 1);
+        }
+
+        // Soft pastel dashed divider below header
+        const headerDivY = headerTop + headerH + 4;
+        ctx.save();
+        ctx.setLineDash([7, 7]);
+        ctx.strokeStyle = '#BAE6FD';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(padX + 6, headerDivY);
+        ctx.lineTo(padX + innerW - 6, headerDivY);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Two-Pass Dynamic Variable-Height 12-Month Grid (Zero Truncation Auto-Fit!)
+        const gridTop = headerDivY + 14;
+        const footerH = isStory ? 58 : 56;
+        const gridBottom = cardY + cardH - footerH - 14;
+        const availGridH = gridBottom - gridTop;
+
+        const cols = isStory ? 2 : 3;
+        const rows = isStory ? 6 : 4;
+        const colGap = isStory ? 16 : 15;
+        const rowGap = 14;
+        const colW = (innerW - colGap * (cols - 1)) / cols;
+
+        const rowPadX = 12;
+        const checkColW = isStory ? 26 : 24;
+        const checkGap = 7;
+        const dateColW = isStory ? 64 : 58;
+        const dateGap = 8;
+        const titleMaxW = colW - rowPadX * 2 - checkColW - checkGap - dateColW - dateGap;
+        const headerInset = 8;
+        const monthHeaderH = isStory ? 46 : 42;
+
+        // Group slices by month 1..12
+        const slicesByMonth = new Map();
+        for (let m = 1; m <= 12; m += 1) slicesByMonth.set(m, []);
+        EVENT_SLICES.forEach((slice) => {
+            if (slicesByMonth.has(slice.month)) {
+                slicesByMonth.get(slice.month).push(slice);
+            }
+        });
+
+        // Pass 1: Choose largest readable fontSize guaranteed to fit with zero truncation
+        let fontSize = isStory ? 24.5 : 21;
+        const minFontSize = isStory ? 16 : 14;
+        let chosenLayout = null;
+
+        while (fontSize >= minFontSize - 0.01) {
+            const lineH = Math.round(fontSize * 1.22);
+            const rowPadY = fontSize >= 18 ? 6 : 5;
+            const monthLayoutsByNum = new Map();
+            const rowMinH = Array(rows).fill(0);
+            let hadTruncation = false;
+
+            for (let m = 1; m <= 12; m += 1) {
+                const r = Math.floor((m - 1) / cols);
+                const mSlices = slicesByMonth.get(m) || [];
+                let totalEventsH = 0;
+                const items = mSlices.map((slice) => {
+                    const label = slice.event.shortTitle || slice.event.title;
+                    ctx.font = `600 ${fontSize}px ${FONT_BODY}`;
+                    const lines = wrapTextLines(ctx, label, titleMaxW, 2);
+                    if (lines.length > 0 && lines[lines.length - 1].endsWith('…') && !label.endsWith('…')) {
+                        hadTruncation = true;
+                    }
+                    const rh = lines.length * lineH + rowPadY * 2;
+                    totalEventsH += rh;
+                    return { slice, lines, rowH: rh };
+                });
+                const cardMinH = headerInset + monthHeaderH + 6 + totalEventsH + 10;
+                monthLayoutsByNum.set(m, { items, cardMinH });
+                if (cardMinH > rowMinH[r]) rowMinH[r] = cardMinH;
+            }
+
+            const totalMinH = rowMinH.reduce((sum, v) => sum + v, 0) + rowGap * (rows - 1);
+            if ((totalMinH <= availGridH && !hadTruncation) || fontSize <= minFontSize + 0.01) {
+                chosenLayout = {
+                    fontSize,
+                    lineH,
+                    rowPadY,
+                    monthLayoutsByNum,
+                    rowMinH,
+                    totalMinH,
+                };
+                break;
+            }
+            fontSize = Math.round((fontSize - 0.5) * 10) / 10;
+        }
+
+        // Pass 2: Distribute remaining vertical slack cleanly across rows
+        const slack = Math.max(0, availGridH - chosenLayout.totalMinH);
+        const sumMinH = chosenLayout.rowMinH.reduce((sum, v) => sum + v, 0) || 1;
+        const rowHeights = chosenLayout.rowMinH.map((minH) => {
+            const shareEven = slack / rows;
+            const shareProp = (slack * minH) / sumMinH;
+            return minH + shareEven * 0.5 + shareProp * 0.5;
+        });
+
+        const monthTones = [
+            {
+                cardBg: '#F8FDFF',
+                border: '#93C5FD',
+                headerStart: '#C7EBFF',
+                headerEnd: '#E0F5FF',
+                text: '#0369A1',
+                subText: '#0284C7',
+                dateBg: '#E0F2FE',
+                accent: '#0EA5E9',
+            },
+            {
+                cardBg: '#FAF8FF',
+                border: '#C4B5FD',
+                headerStart: '#E4DBFF',
+                headerEnd: '#F0EBFF',
+                text: '#5B21B6',
+                subText: '#6D28D9',
+                dateBg: '#EDE9FE',
+                accent: '#8B5CF6',
+            },
+            {
+                cardBg: '#FFF9FC',
+                border: '#F9A8D4',
+                headerStart: '#FFD6EC',
+                headerEnd: '#FFEAF4',
+                text: '#9D174D',
+                subText: '#BE185D',
+                dateBg: '#FCE7F3',
+                accent: '#EC4899',
+            },
+        ];
+
+        let rowY = gridTop;
+        for (let r = 0; r < rows; r += 1) {
+            const rh = rowHeights[r];
+            for (let c = 0; c < cols; c += 1) {
+                const m = r * cols + c + 1;
+                if (m > 12) break;
+                const mx = padX + c * (colW + colGap);
+                const mSlices = slicesByMonth.get(m) || [];
+                const mLayout = chosenLayout.monthLayoutsByNum.get(m);
+                const tone = monthTones[(m - 1) % monthTones.length];
+
+                drawChecklistCard(ctx, {
+                    x: mx,
+                    y: rowY,
+                    w: colW,
+                    h: rh,
+                    stats,
+                    slices: mSlices,
+                    monthNum: m,
+                    tone,
+                    fontSize: chosenLayout.fontSize,
+                    lineH: chosenLayout.lineH,
+                    headerH: monthHeaderH,
+                    headerInset,
+                    rowPadY: chosenLayout.rowPadY,
+                    rowPadX,
+                    checkColW,
+                    checkGap,
+                    dateColW,
+                    dateGap,
+                    isStory,
+                    monthLayouts: mLayout ? mLayout.items : [],
+                });
+            }
+            rowY += rh + rowGap;
+        }
+
+        // 5. Cute Footer Legend & Domain Pill Stamp
+        const footY = cardY + cardH - footerH - 4;
+        ctx.save();
+        ctx.setLineDash([7, 7]);
+        ctx.strokeStyle = '#BAE6FD';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padX + 6, footY);
+        ctx.lineTo(padX + innerW - 6, footY);
+        ctx.stroke();
+        ctx.restore();
+
+        const footCY = footY + (footerH - 8) / 2;
+        const legFontSize = isStory ? 19 : 18;
+        ctx.font = `600 ${legFontSize}px ${FONT_BODY}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+
+        let lx = padX + 14;
+        // Checked legend: circle checkbox with oversized rose tick
+        drawCircleCheckbox(ctx, lx + 10, footCY, 8.6, 'full');
+        ctx.fillStyle = '#334155';
+        const l1 = 'ไปมาแล้ว';
+        ctx.fillText(l1, lx + 28, footCY + 1);
+        lx += 28 + ctx.measureText(l1).width + 26;
+
+        // Unchecked legend: circle checkbox outline
+        drawCircleCheckbox(ctx, lx + 10, footCY, 8.6, 'unchecked');
+        ctx.fillStyle = '#334155';
+        const l2 = 'ยังไม่ได้ไป';
+        ctx.fillText(l2, lx + 28, footCY + 1);
+        lx += 28 + ctx.measureText(l2).width + 26;
+
+        // Uncheckable legend: muted sparkle
+        drawSparkle(ctx, lx + 10, footCY, 9, '#94A3B8', 0.92);
+        ctx.fillStyle = '#64748B';
+        const l3 = 'ไม่มีรอบแฟนคลับ';
+        ctx.fillText(l3, lx + 28, footCY + 1);
+
+        // Domain pill stamp on right
+        const domText = 'with-l.vercel.app/wrapped';
+        ctx.font = `700 ${isStory ? 19 : 18}px ${FONT_DISPLAY}`;
+        const domW = ctx.measureText(domText).width + 30;
+        const domH = 34;
+        const domX = padX + innerW - 6 - domW;
+        const domY = footCY - domH / 2;
+        fillRoundRect(ctx, domX, domY, domW, domH, domH / 2, '#F0F9FF');
+        strokeRoundRect(ctx, domX, domY, domW, domH, domH / 2, '#BAE6FD', 1.8);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0369A1';
+        ctx.fillText(domText, domX + domW / 2, footCY + 1);
+
+        state.hasRenderedOnce = true;
+    }
+
+    function renderSummaryCard(canvas, format = state.format) {
+        if (!canvas) return;
+        const dims = getCanvasDims('summary', format);
         const W = dims.width;
         const H = dims.height;
         const isStory = format === 'story';
@@ -1719,7 +2796,7 @@
         const token = ++renderToken;
         requestAnimationFrame(() => {
             if (token !== renderToken) return;
-            renderWrappedCard(dom.canvas, state.format);
+            renderWrappedCard(dom.canvas, state.format, state.template);
             if (dom.previewDialog && dom.previewDialog.open && dom.dialogPreviewImg) {
                 syncDialogImage();
             }
@@ -1728,7 +2805,7 @@
 
     function syncDialogImage() {
         if (!dom.canvas || !dom.dialogPreviewImg) return;
-        const dims = CANVAS_DIMS[state.format] || CANVAS_DIMS.feed;
+        const dims = getCanvasDims(state.template, state.format);
         dom.dialogPreviewImg.width = dims.width;
         dom.dialogPreviewImg.height = dims.height;
         try {
@@ -1740,12 +2817,12 @@
 
     /* ============ EXPORT / SHARE / COPY ============ */
     function getExportFilename() {
-        const dims = CANVAS_DIMS[state.format] || CANVAS_DIMS.feed;
+        const dims = getCanvasDims(state.template, state.format);
         return `L-Wrapped-2026-${dims.fileSuffix}.png`;
     }
 
     function canvasToPngBlob() {
-        renderWrappedCard(dom.canvas, state.format);
+        renderWrappedCard(dom.canvas, state.format, state.template);
         return new Promise((resolve, reject) => {
             try {
                 dom.canvas.toBlob((blob) => {
@@ -1887,7 +2964,7 @@
     /* ============ EVENT LISTENERS ============ */
     function openPreviewDialog() {
         if (!dom.previewDialog) return;
-        renderWrappedCard(dom.canvas, state.format);
+        renderWrappedCard(dom.canvas, state.format, state.template);
         syncDialogImage();
         dom.previewDialog.showModal();
     }
@@ -1938,12 +3015,16 @@
         // Select visible
         if (dom.selectVisibleBtn) {
             dom.selectVisibleBtn.addEventListener('click', () => {
-                const visible = getFilteredEvents();
-                visible.forEach((ev) => selectAllDaysForEvent(ev));
+                const visible = getFilteredSlices().filter((s) => isEventCheckable(s.event));
+                const distinctEvents = new Set();
+                visible.forEach((slice) => {
+                    selectSliceDays(slice);
+                    distinctEvents.add(slice.event.id);
+                });
                 state.lastClearedDays = null;
                 saveState();
                 syncAll();
-                showStatus(`เลือกแล้ว ${visible.length} งานที่แสดงอยู่`);
+                showStatus(`เลือกแล้ว ${distinctEvents.size} งานที่แสดงอยู่`);
             });
         }
 
@@ -1987,6 +3068,17 @@
                 scheduleCardRender();
             });
         }
+
+        // Template switcher (studio + dialog)
+        dom.templateBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const nextTemplate = btn.dataset.template;
+                if (nextTemplate !== 'summary' && nextTemplate !== 'checklist') return;
+                state.template = nextTemplate;
+                saveState();
+                syncSummaryAndCard();
+            });
+        });
 
         // Format switcher (studio + dialog)
         dom.formatBtns.forEach((btn) => {

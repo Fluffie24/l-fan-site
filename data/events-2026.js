@@ -12,8 +12,10 @@
  *     enDate: '14 Nov',            // ข้อความวันที่อังกฤษ (สำรอง/ใช้ประกอบ)
  *     month: 11,                   // เดือนเริ่มต้น 1–12
  *     title: 'ชื่องาน',             // ชื่องานที่แสดงบนเช็กลิสต์
+ *     shortTitle: 'ชื่องานสั้น',      // (ไม่บังคับ) ชื่องานแบบกระชับสำหรับการ์ดเช็กลิสต์ทั้งปี
  *     location: 'สถานที่',          // สถานที่จัดงาน
  *     highlight: true,             // (ไม่บังคับ) งานสำคัญของปี (ได้คะแนนเพิ่มในระบบประเมินอันดับ)
+ *     checkable: false,            // (ไม่บังคับ) แสดงในรายการแต่ไม่มีช่องให้ติ๊กและไม่นับในคะแนน/ยอดรวม
  *     days: [                      // (ไม่บังคับ) สำหรับงานหลายวัน ให้แฟนคลับเลือกได้ว่าจะไปวันไหนบ้าง
  *       { id: '2026-11-21', label: '21 พ.ย.', month: 11 },
  *       { id: '2026-11-22', label: '22 พ.ย.', month: 11 }
@@ -166,6 +168,7 @@ window.L_EVENTS_2026 = [
         enDate: '10–11 Jan',
         month: 1,
         title: 'BNK48 & CGM48 Sports Day 2026: War of Goddess - Guardians of Goddess',
+        shortTitle: 'Sports Day 2026: Guardians of Goddess',
         location: 'Avenue A, G Floor, MBK Center',
         days: [
             { id: '2026-01-10', label: '10 ม.ค.', month: 1 },
@@ -179,6 +182,7 @@ window.L_EVENTS_2026 = [
         enDate: '17 Jan',
         month: 1,
         title: 'BNK48 "Masaka no Confession" Busking & Random Play Dance Party',
+        shortTitle: '"Masaka no Confession" Busking & Random Dance',
         location: 'Paradise Park, Bangkok',
     },
     {
@@ -188,6 +192,7 @@ window.L_EVENTS_2026 = [
         enDate: '25 Jan',
         month: 1,
         title: 'BNK48 & CGM48 Special Single "12-Gatsu no Kangaroo" Fansign Event',
+        shortTitle: '"12-Gatsu no Kangaroo" Fansign Event',
         location: 'Avenue A, G Floor, MBK Center',
     },
 
@@ -199,6 +204,7 @@ window.L_EVENTS_2026 = [
         enDate: '6 Feb',
         month: 2,
         title: 'Japan Expo Thailand 2026 — Hachi Cha Event',
+        shortTitle: 'Japan Expo Thailand 2026 — Hachi Cha',
         location: 'Brew Sip / Meet & Greet Zone, 1F, centralwOrld',
     },
     {
@@ -217,6 +223,7 @@ window.L_EVENTS_2026 = [
         enDate: '8 Feb',
         month: 2,
         title: 'Japan Expo Thailand 2026 — BNK48 Performance',
+        shortTitle: 'Japan Expo Thailand 2026 — BNK48 Stage',
         location: 'Kaze Stage (Square B, Outdoor), centralwOrld',
     },
     {
@@ -240,6 +247,7 @@ window.L_EVENTS_2026 = [
         enDate: '15 Feb',
         month: 2,
         title: 'BNK48 & CGM48 Sports Day 2026: War of Goddess',
+        shortTitle: 'Sports Day 2026: War of Goddess',
         location: 'Island Hall, Fashion Island',
         highlight: true,
     },
@@ -252,6 +260,7 @@ window.L_EVENTS_2026 = [
         enDate: '14–15 Mar',
         month: 3,
         title: 'BNK48 20th Single "Masaka no Confession" Roadshow',
+        shortTitle: '"Masaka no Confession" Roadshow (Salaya)',
         location: 'Central Salaya, Nakhon Pathom',
         days: [
             { id: '2026-03-14', label: '14 มี.ค.', month: 3 },
@@ -265,6 +274,7 @@ window.L_EVENTS_2026 = [
         enDate: '21 Mar',
         month: 3,
         title: 'BNK48 Team NV 1st Stage "Theater no Megami"',
+        shortTitle: 'Team NV 1st Stage "Theater no Megami"',
         location: 'The Bazaar Hotel Bangkok',
     },
     {
@@ -284,6 +294,7 @@ window.L_EVENTS_2026 = [
         enDate: '27–29 Mar',
         month: 3,
         title: 'BNK48 & CGM48 Siam-Nippon Summer Fest 2026',
+        shortTitle: 'Siam-Nippon Summer Fest 2026',
         location: 'JJ Hall, JJ Mall',
         days: [
             { id: '2026-03-27', label: '27 มี.ค.', month: 3 },
@@ -293,6 +304,16 @@ window.L_EVENTS_2026 = [
     },
 
     // เมษายน (April)
+    {
+        id: 'conan-movie-29-gala-2026-04-17',
+        date: '2026-04-17',
+        dateLabel: '17 เม.ย.',
+        enDate: '17 Apr',
+        month: 4,
+        title: 'Detective Conan The Movie 29 Gala Premiere Screening',
+        shortTitle: 'Detective Conan Movie 29 Gala Premiere',
+        location: 'SF World Cinema, centralwOrld',
+    },
     {
         id: 'marine-birthday-fanmeet-2026-04-26',
         date: '2026-04-26',
@@ -320,6 +341,7 @@ window.L_EVENTS_2026 = [
         enDate: '30 May – 1 Jun',
         month: 5,
         title: 'BNK48 & CGM48: On Cloud 9 Festival – 9th Anniversary',
+        shortTitle: 'On Cloud 9 Festival – 9th Anniversary',
         location: 'MCC Hall, The Mall Lifestore Bangkae',
         highlight: true,
         days: [
@@ -347,6 +369,7 @@ window.L_EVENTS_2026 = [
         enDate: '13–14 Jun',
         month: 6,
         title: 'BNK48 6th Album "Ponytail to Shushu" 2-Shot Event',
+        shortTitle: '"Ponytail to Shushu" 2-Shot Event',
         location: 'MCC Hall, The Mall Lifestore Ngamwongwan',
         highlight: true,
         days: [
@@ -361,6 +384,7 @@ window.L_EVENTS_2026 = [
         enDate: '27–28 Jun',
         month: 6,
         title: 'BNK48 6th Album "Ponytail to Shushu" Roadshow',
+        shortTitle: '"Ponytail to Shushu" Roadshow (Chonburi)',
         location: 'Central Chonburi',
         days: [
             { id: '2026-06-27', label: '27 มิ.ย.', month: 6 },
@@ -376,6 +400,7 @@ window.L_EVENTS_2026 = [
         enDate: '18 Jul',
         month: 7,
         title: 'BNK48 6th Album "Ponytail to Shushu" Roadshow',
+        shortTitle: '"Ponytail to Shushu" Roadshow (Promenade)',
         location: 'The Promenade, Bangkok',
     },
     {
@@ -385,6 +410,7 @@ window.L_EVENTS_2026 = [
         enDate: '19 Jul',
         month: 7,
         title: 'BNK48 6th Album "Ponytail to Shushu" Busking & Random Play Dance Party',
+        shortTitle: '"Ponytail to Shushu" Busking (Promenade)',
         location: 'The Promenade, Bangkok',
     },
     {
@@ -394,6 +420,7 @@ window.L_EVENTS_2026 = [
         enDate: '24–26 Jul',
         month: 7,
         title: 'BNK48 & CGM48: Bon Odori 2026 -Thailand Japan めっちゃカッコイイ!-',
+        shortTitle: 'BNK48 & CGM48: Bon Odori 2026',
         location: 'Island Hall, Fashion Island',
         days: [
             { id: '2026-07-24', label: '24 ก.ค.', month: 7 },
@@ -410,6 +437,7 @@ window.L_EVENTS_2026 = [
         enDate: '8 Aug',
         month: 8,
         title: 'The Mall Lifestore Women Inspired Sunflower Social Club',
+        shortTitle: 'Women Inspired Sunflower Social Club',
         location: 'M Grand Hall, G Floor, The Mall Lifestore Bangkapi',
     },
     {
@@ -419,6 +447,7 @@ window.L_EVENTS_2026 = [
         enDate: '28–30 Aug',
         month: 8,
         title: 'NIPPON HAKU BANGKOK 2026 (Opening Ceremony, HACHICHA, Merchandise & MainStage)',
+        shortTitle: 'NIPPON HAKU BANGKOK 2026',
         location: 'Queen Sirikit National Convention Center, LG Floor, Hall 5–6',
         highlight: true,
         days: [
@@ -447,6 +476,7 @@ window.L_EVENTS_2026 = [
         enDate: '3–4 Oct',
         month: 10,
         title: 'BNK48 & CGM48 Senbatsu General Election 2026: Fan Festival 2026',
+        shortTitle: 'GE 2026: Fan Festival 2026',
         location: 'MCC Hall, The Mall Lifestore Bangkapi',
         highlight: true,
         days: [
@@ -461,6 +491,7 @@ window.L_EVENTS_2026 = [
         enDate: '8–9 Oct',
         month: 10,
         title: '"Kimi to Doko ka e Ikitai อยากจะไปกับเธอ" Press Tour',
+        shortTitle: '"Kimi to Doko ka e Ikitai" Press Tour',
         location: 'Bangkok',
         days: [
             { id: '2026-10-08', label: '8 ต.ค.', month: 10 },
@@ -474,6 +505,7 @@ window.L_EVENTS_2026 = [
         enDate: '13 Oct',
         month: 10,
         title: 'BNK48 & CGM48 Special Single "Kimi to Doko ka e Ikitai" Special Event & Live Talk [อยากจะคุยกับเธอ]',
+        shortTitle: '"Kimi to Doko ka e Ikitai" Special Live Talk',
         location: 'Pre-Function MCC Hall, The Mall Lifestore Bangkapi',
     },
     {
@@ -483,6 +515,7 @@ window.L_EVENTS_2026 = [
         enDate: '24 Oct',
         month: 10,
         title: "Proud BNK48 & Saonoi BNK48's Birthday Fanmeet",
+        shortTitle: "Proud & Saonoi's Birthday Fanmeet",
         location: 'The Theater Hall, C Floor, The Bazaar Hotel Bangkok',
     },
     {
@@ -492,6 +525,7 @@ window.L_EVENTS_2026 = [
         enDate: '24 Oct',
         month: 10,
         title: "Jew BNK48 & Palmmy BNK48's Birthday Fanmeet",
+        shortTitle: "Jew & Palmmy's Birthday Fanmeet",
         location: 'The Theater Hall, C Floor, The Bazaar Hotel Bangkok',
     },
     {
@@ -510,6 +544,7 @@ window.L_EVENTS_2026 = [
         enDate: '26–27 Oct',
         month: 10,
         title: 'MBK CENTER THE HAUNTED GRAVEYARD (HACHI CHA)',
+        shortTitle: 'MBK The Haunted Graveyard (Hachi Cha)',
         location: 'Avenue A, G Floor, MBK Center',
         days: [
             { id: '2026-10-26', label: '26 ต.ค.', month: 10 },
@@ -519,29 +554,29 @@ window.L_EVENTS_2026 = [
     {
         id: 'kimi-handshake-2026-10-31',
         date: '2026-10-31',
-        dateLabel: '31 ต.ค.',
-        enDate: '31 Oct',
+        dateLabel: '31 ต.ค. – 1 พ.ย.',
+        enDate: '31 Oct – 1 Nov',
         month: 10,
         title: 'BNK48 & CGM48 Special Single "Kimi to Doko ka e Ikitai" Handshake Event',
+        shortTitle: '"Kimi to Doko ka e Ikitai" Handshake Event',
         location: 'MCC Hall, The Mall Lifestore Ngamwongwan',
         highlight: true,
+        days: [
+            { id: '2026-10-31', label: '31 ต.ค.', month: 10 },
+            { id: '2026-11-01', label: '1 พ.ย.', month: 11 },
+        ],
     },
 
     // พฤศจิกายน (November)
     {
         id: 'kimi-online-r1-2026-11-05',
-        date: '2026-11-05',
-        dateLabel: '5–8 พ.ย.',
-        enDate: '5–8 Nov',
+        date: '2026-11-07',
+        dateLabel: '7 พ.ย.',
+        enDate: '7 Nov',
         month: 11,
         title: 'BNK48 & CGM48 Special Single "Kimi to Doko ka e Ikitai" Meeting You Online [Round 1]',
+        shortTitle: '"Kimi to Doko ka e Ikitai" Meeting You Online [R1]',
         location: 'Online',
-        days: [
-            { id: '2026-11-05', label: '5 พ.ย.', month: 11 },
-            { id: '2026-11-06', label: '6 พ.ย.', month: 11 },
-            { id: '2026-11-07', label: '7 พ.ย.', month: 11 },
-            { id: '2026-11-08', label: '8 พ.ย.', month: 11 },
-        ],
     },
     {
         id: 'journey-of-dreams-concert-2026-11-14',
@@ -550,6 +585,7 @@ window.L_EVENTS_2026 = [
         enDate: '14 Nov',
         month: 11,
         title: 'BNK48 & CGM48 Concert 2026: JOURNEY OF DREAMS (夢の旅)',
+        shortTitle: 'Concert 2026: JOURNEY OF DREAMS',
         location: 'MCC Hall, The Mall Lifestore Bangkapi',
         highlight: true,
     },
@@ -560,6 +596,7 @@ window.L_EVENTS_2026 = [
         enDate: '14 Nov',
         month: 11,
         title: 'BNK48 & CGM48 General Election 2026: Final Results Announcement',
+        shortTitle: 'GE 2026: Final Results Announcement',
         location: 'MCC Hall, The Mall Lifestore Bangkapi',
         highlight: true,
     },
@@ -570,7 +607,29 @@ window.L_EVENTS_2026 = [
         enDate: '15 Nov',
         month: 11,
         title: 'BNK48 & CGM48 General Election 2026: Heart to Heart',
+        shortTitle: 'GE 2026: Heart to Heart',
         location: 'MCC Hall, The Mall Lifestore Bangkapi',
+    },
+    {
+        id: 'ge2026-press-tour-2026-11-16',
+        date: '2026-11-16',
+        dateLabel: '16 พ.ย.',
+        enDate: '16 Nov',
+        month: 11,
+        title: 'BNK48 & CGM48 General Election 2026 Press Tour',
+        shortTitle: 'General Election 2026 Press Tour',
+        location: 'Bangkok',
+    },
+    {
+        id: 'icreator-the-zero-10th-2026-11-17',
+        date: '2026-11-17',
+        dateLabel: '17 พ.ย.',
+        enDate: '17 Nov',
+        month: 11,
+        title: '"What\'s Next iCreator Community" [The Zero 10th Anniversary]',
+        shortTitle: '"What\'s Next iCreator" [The Zero 10th]',
+        location: 'SCBX NEXT TECH, Siam Paragon',
+        checkable: false,
     },
     {
         id: 'kimi-roadshow-t21-2026-11-21',
@@ -579,6 +638,7 @@ window.L_EVENTS_2026 = [
         enDate: '21–22 Nov',
         month: 11,
         title: 'BNK48 & CGM48 Special Single "Kimi to Doko ka e Ikitai" Roadshow',
+        shortTitle: '"Kimi to Doko ka e Ikitai" Roadshow (T21)',
         location: 'Terminal 21 Rama 3',
         days: [
             { id: '2026-11-21', label: '21 พ.ย.', month: 11 },
@@ -592,6 +652,7 @@ window.L_EVENTS_2026 = [
         enDate: '27 Nov',
         month: 11,
         title: 'Detective Conan: The Crimson Closing Day Gala Premiere',
+        shortTitle: 'Detective Conan: Crimson Closing Day Gala',
         location: 'SF World Cinema, centralwOrld',
         highlight: true,
     },
@@ -602,6 +663,7 @@ window.L_EVENTS_2026 = [
         enDate: '29 Nov',
         month: 11,
         title: 'BNK48 & CGM48 Special Single "Kimi to Doko ka e Ikitai" Meeting You Online [Round 2]',
+        shortTitle: '"Kimi to Doko ka e Ikitai" Meeting You Online [R2]',
         location: 'Online',
     },
 

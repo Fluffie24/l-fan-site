@@ -557,7 +557,7 @@ window.L_EVENTS_2026 = [
         dateLabel: '30 ต.ค.',
         enDate: '30 Oct',
         month: 10,
-        title: 'BNK48 & CGM48 "Kimi to Doko ka e Ikitai" Busking & Random Play Dance Party',
+        title: 'BNK48 & CGM48 Special Single "Kimi to Doko ka e Ikitai" Busking & Random Play Dance Party',
         shortTitle: '"Kimi to Doko ka e Ikitai" Busking & Random Dance',
         location: 'The Street Ratchada, Bangkok',
     },

@@ -579,6 +579,16 @@ window.L_EVENTS_2026 = [
         location: 'Online',
     },
     {
+        id: 'kimi-roadshow-rama9-2026-11-08',
+        date: '2026-11-08',
+        dateLabel: '8 พ.ย.',
+        enDate: '8 Nov',
+        month: 11,
+        title: 'BNK48 & CGM48 Special Single "Kimi to Doko ka e Ikitai" Roadshow',
+        shortTitle: '"Kimi to Doko ka e Ikitai" Roadshow (Rama 9)',
+        location: 'Central Rama 9',
+    },
+    {
         id: 'journey-of-dreams-concert-2026-11-14',
         date: '2026-11-14',
         dateLabel: '14 พ.ย.',

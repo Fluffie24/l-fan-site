@@ -552,6 +552,16 @@ window.L_EVENTS_2026 = [
         ],
     },
     {
+        id: 'kimi-busking-2026-10-30',
+        date: '2026-10-30',
+        dateLabel: '30 ต.ค.',
+        enDate: '30 Oct',
+        month: 10,
+        title: 'BNK48 & CGM48 "Kimi to Doko ka e Ikitai" Busking & Random Play Dance Party',
+        shortTitle: '"Kimi to Doko ka e Ikitai" Busking & Random Dance',
+        location: 'The Street Ratchada, Bangkok',
+    },
+    {
         id: 'kimi-handshake-2026-10-31',
         date: '2026-10-31',
         dateLabel: '31 ต.ค. – 1 พ.ย.',

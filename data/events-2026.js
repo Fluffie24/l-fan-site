@@ -431,6 +431,16 @@ window.L_EVENTS_2026 = [
 
     // สิงหาคม (August)
     {
+        id: 'ponytail-roadshow-union-mall-2026-08-02',
+        date: '2026-08-02',
+        dateLabel: '2 ส.ค.',
+        enDate: '2 Aug',
+        month: 8,
+        title: 'BNK48 6th Album "Ponytail to Shushu" Roadshow',
+        shortTitle: '"Ponytail to Shushu" Roadshow (Union Mall)',
+        location: 'Union Mall, Bangkok',
+    },
+    {
         id: 'sunflower-social-club-2026-08-08',
         date: '2026-08-08',
         dateLabel: '8 ส.ค.',
